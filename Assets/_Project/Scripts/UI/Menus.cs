@@ -207,6 +207,7 @@ namespace Game.UI
     public sealed class LevelSelectView : FullScreenView
     {
         private const int Columns = 5;
+        private const int PerPage = 25;
         private const float CellX = 200f;
         private const float CellY = 240f;
 
@@ -219,6 +220,11 @@ namespace Game.UI
         private GameObject[] locks = new GameObject[0];
         private RectTransform grid;
         private TextMeshProUGUI starsLabel;
+        private TextMeshProUGUI pageLabel;
+        private PressButton previousButton;
+        private PressButton nextButton;
+        private int page;
+        private int pageCount = 1;
 
         public event Action<int> LevelChosen;
         public event Action BackClicked;
@@ -234,19 +240,51 @@ namespace Game.UI
             var root = (RectTransform)view.transform;
 
             UiKit.Place(UiKit.Ribbon(root, "Title", new Vector2(560f, 150f), Palette.Orange, "Levels", 92f), new Vector2(0.5f, 0.5f), new Vector2(560f, 150f), new Vector2(0f, 1000f));
-            view.starsLabel = UiKit.Label(root, "Stars", "0 / 90 stars", 54f, Palette.Forest, Palette.Forest, 0f, false);
-            UiKit.Place(view.starsLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(800f, 70f), new Vector2(0f, 790f));
+
+            // The total star count sits on a dark pill with a gold star, so it reads clearly over any background.
+            var starsPlate = UiKit.Img(root, "StarsPlate", UiSprites.Round, new Color(0.05f, 0.27f, 0.22f, 0.92f), 0.5f);
+            UiKit.Place(starsPlate.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(560f, 110f), new Vector2(0f, 715f));
+            var starsIcon = UiKit.Img(starsPlate.rectTransform, "Icon", UiSprites.Star, Palette.Yellow, 1f, false);
+            UiKit.Place(starsIcon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(76f, 76f), new Vector2(-200f, 0f));
+            view.starsLabel = UiKit.Label(starsPlate.rectTransform, "Stars", "0 / 300", 66f, Palette.Cream);
+            UiKit.Place(view.starsLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(380f, 96f), new Vector2(35f, 0f));
 
             view.grid = UiKit.Rect("Grid", root);
-            UiKit.Place(view.grid, new Vector2(0.5f, 0.5f), new Vector2(1000f, 1440f), new Vector2(0f, 70f));
+            UiKit.Place(view.grid, new Vector2(0.5f, 0.5f), new Vector2(1000f, 1200f), new Vector2(0f, 40f));
 
             var back = UiKit.Button(root, "Back", new Vector2(520f, 140f), Palette.Blue, "Back", 78f);
             UiKit.Place(back.Root, new Vector2(0.5f, 0.5f), new Vector2(520f, 140f), new Vector2(0f, -900f));
             back.Clicked += () => view.BackClicked?.Invoke();
+
+            // Levels come 30 to a page: arrows either side of Back, and the page number below the grid.
+            view.previousButton = UiKit.Button(root, "Previous", new Vector2(150f, 140f), Palette.Blue, "<", 90f);
+            UiKit.Place(view.previousButton.Root, new Vector2(0.5f, 0.5f), new Vector2(150f, 140f), new Vector2(-420f, -900f));
+            view.previousButton.Clicked += () => view.SetPage(view.page - 1);
+            view.nextButton = UiKit.Button(root, "Next", new Vector2(150f, 140f), Palette.Blue, ">", 90f);
+            UiKit.Place(view.nextButton.Root, new Vector2(0.5f, 0.5f), new Vector2(150f, 140f), new Vector2(420f, -900f));
+            view.nextButton.Clicked += () => view.SetPage(view.page + 1);
+            view.pageLabel = UiKit.Label(root, "Page", "1 / 1", 54f, Palette.Forest, Palette.Forest, 0f, false);
+            UiKit.Place(view.pageLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(500f, 70f), new Vector2(0f, -690f));
             return view;
         }
 
-        public void Show(int levelCount, int unlocked, Func<int, int> starsOf, Func<int, bool> clearedOf)
+        private void SetPage(int value)
+        {
+            page = Mathf.Clamp(value, 0, pageCount - 1);
+            for (var i = 0; i < cells.Length; i++)
+            {
+                cells[i].Root.gameObject.SetActive(i / PerPage == page);
+            }
+
+            previousButton.Interactable = page > 0;
+            nextButton.Interactable = page < pageCount - 1;
+            previousButton.Root.gameObject.SetActive(pageCount > 1);
+            nextButton.Root.gameObject.SetActive(pageCount > 1);
+            pageLabel.gameObject.SetActive(pageCount > 1);
+            pageLabel.SetText((page + 1) + " / " + pageCount);
+        }
+
+        public void Show(int levelCount, int unlocked, Func<int, int> starsOf, Func<int, bool> clearedOf, int focusLevel = -1)
         {
             Build(levelCount);
             var total = 0;
@@ -285,7 +323,10 @@ namespace Game.UI
                 }
             }
 
-            starsLabel.SetText(total + " / " + (levelCount * 3) + " stars");
+            starsLabel.SetText(total + " / " + (levelCount * 3));
+            pageCount = Mathf.Max(1, (levelCount + PerPage - 1) / PerPage);
+            // Open on the page of the level the player is up to.
+            SetPage((Mathf.Clamp(focusLevel < 0 ? unlocked : focusLevel, 1, levelCount) - 1) / PerPage);
             Open();
         }
 
@@ -306,12 +347,13 @@ namespace Game.UI
             plates = new GameObject[levelCount];
             locks = new GameObject[levelCount];
             cellStars = new Image[levelCount][];
-            var rows = (levelCount + Columns - 1) / Columns;
+            var rows = (Mathf.Min(levelCount, PerPage) + Columns - 1) / Columns;
             for (var i = 0; i < levelCount; i++)
             {
                 var index = i;
-                var column = i % Columns;
-                var row = i / Columns;
+                var local = i % PerPage;
+                var column = local % Columns;
+                var row = local / Columns;
                 var x = (column - (Columns - 1) * 0.5f) * CellX;
                 var y = ((rows - 1) * 0.5f - row) * CellY + 20f;
 

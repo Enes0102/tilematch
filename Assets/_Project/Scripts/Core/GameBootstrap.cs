@@ -60,6 +60,9 @@ namespace Game.Core
         private float busyUntil;
         private float powerRefreshTime;
 
+        // TEST ONLY: opens every level in the level select screen. Set to false before release.
+        private const bool UnlockAllLevelsForTesting = false;
+
         public ScreenLayout Layout { get; private set; }
 
         private void Awake()
@@ -235,7 +238,8 @@ namespace Game.Core
         private void OpenLevelSelect()
         {
             ui.Menu.CloseImmediate();
-            ui.Levels.Show(LevelCount, SaveData.GetUnlocked(LevelCount), SaveData.GetStars, SaveData.IsCleared);
+            var reached = SaveData.GetUnlocked(LevelCount);
+            ui.Levels.Show(LevelCount, UnlockAllLevelsForTesting ? LevelCount : reached, SaveData.GetStars, SaveData.IsCleared, reached);
         }
 
         private void OnLevelChosen(int index)

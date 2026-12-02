@@ -20,7 +20,10 @@ namespace Game.Editor
         // Win rate of a casual player (one random move in five) that each level should reach.
         public static double Target(int levelIndex)
         {
-            var normal = 99.0 - 27.0 * levelIndex / (LevelPresets.Count - 1);
+            // Levels 1-30: 99% down to 72%. Levels 31-100 keep falling, from 72% to 52% at level 100.
+            var normal = levelIndex < 30
+                ? 99.0 - 27.0 * levelIndex / 29.0
+                : 72.0 - 20.0 * (levelIndex - 29) / 70.0;
             return LevelPresets.IsHard(levelIndex) ? normal - 22.0 : normal;
         }
 
@@ -39,9 +42,26 @@ namespace Game.Editor
                 only = parsed - 1;
             }
 
-            for (var i = 0; i < LevelPresets.Count; i++)
+            // "-tuneFrom 31" tunes that level and every level after it (1-based).
+            var from = 0;
+            var fromIndex = Array.IndexOf(args, "-tuneFrom");
+            if (fromIndex >= 0 && fromIndex + 1 < args.Length && int.TryParse(args[fromIndex + 1], out var parsedFrom))
+            {
+                from = parsedFrom - 1;
+            }
+
+            // "-tuneList 84,90,98" tunes exactly those levels (1-based).
+            var listIndex = Array.IndexOf(args, "-tuneList");
+            var list = listIndex >= 0 && listIndex + 1 < args.Length ? args[listIndex + 1].Split(',') : null;
+
+            for (var i = from; i < LevelPresets.Count; i++)
             {
                 if (only >= 0 && i != only)
+                {
+                    continue;
+                }
+
+                if (list != null && Array.IndexOf(list, (i + 1).ToString()) < 0)
                 {
                     continue;
                 }
@@ -53,10 +73,10 @@ namespace Game.Editor
                 var bestError = double.MaxValue;
 
                 // Round 1: other layouts with the same settings. Round 2 (only if still off target): one type more or fewer.
-                for (var round = 0; round < 3 && bestError > Tolerance; round++)
+                for (var round = 0; round < 7 && bestError > Tolerance; round++)
                 {
-                    var types = round == 0 ? original.typeCount : round == 1 ? original.typeCount - 1 : original.typeCount + 1;
-                    if (types < 3 || types > original.tileCount / 3 || types > 12)
+                    var types = original.typeCount + (round == 0 ? 0 : (round % 2 == 1 ? -1 : 1) * ((round + 1) / 2));
+                    if (types < 3 || types > original.tileCount / 3 || types > 24)
                     {
                         continue;
                     }
@@ -69,7 +89,18 @@ namespace Game.Editor
                         double rate;
                         try
                         {
-                            var level = LevelGenerator.Generate(candidate);
+                            GeneratedLevel level;
+                            try
+                            {
+                                level = LevelGenerator.Generate(candidate);
+                            }
+                            catch (InvalidOperationException) when (candidate.shape != LevelShape.Random)
+                            {
+                                // This many tiles do not fit the special shape: fall back to a random layout.
+                                candidate.shape = LevelShape.Random;
+                                level = LevelGenerator.Generate(candidate);
+                            }
+
                             rate = DifficultyReport.CasualWinRate(level, candidate, RunsPerCandidate, 5000 + i * 31 + k);
                         }
                         catch (InvalidOperationException)
@@ -95,7 +126,7 @@ namespace Game.Editor
                 Debug.Log(string.Format("TUNE level {0,2}{1} target {2,3:0}%  best {3,3:0}%  (seed {4}, types {5} was {6})",
                     i + 1, LevelPresets.IsHard(i) ? "*" : " ", target, bestRate, best.seed, best.typeCount, original.typeCount));
                 summary.AppendFormat("{0} {1:0}->{2:0}; ", i + 1, target, bestRate);
-                code.AppendFormat("            Make({0}, {1}, {2}, {3}, LevelShape.{4}, {5}, {6}, {7:0.00}f, {8:0.00}f),\n",
+                code.AppendFormat(System.Globalization.CultureInfo.InvariantCulture, "            Make({0}, {1}, {2}, {3}, LevelShape.{4}, {5}, {6}, {7:0.00}f, {8:0.00}f),\n",
                     best.seed, best.tileCount, best.typeCount, best.layerCount, best.shape, best.widthUnits, best.heightUnits, best.layerDecay, best.shiftChance);
             }
 
