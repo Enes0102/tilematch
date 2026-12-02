@@ -1,0 +1,196 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-8975328410940985624
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0acf9d941c83a04f8a81dd2e1565d27, type: 3}
+  m_Name: fakuwSFS
+  m_EditorClassIdentifier: Game.Runtime::Game.Level.TileDefinition
+  id: fakuwSFS
+  sprite: {fileID: 21300000, guid: 8d63f2f24d0735345b0b1fa32627a819, type: 3}
+--- !u!114 &-8779799847944673022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0acf9d941c83a04f8a81dd2e1565d27, type: 3}
+  m_Name: tas-MAoH
+  m_EditorClassIdentifier: Game.Runtime::Game.Level.TileDefinition
+  id: tas-MAoH
+  sprite: {fileID: 21300000, guid: cabe2ad98460444458d78258da486867, type: 3}
+--- !u!114 &-8349339105641111045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0acf9d941c83a04f8a81dd2e1565d27, type: 3}
+  m_Name: aHI1l62R
+  m_EditorClassIdentifier: Game.Runtime::Game.Level.TileDefinition
+  id: aHI1l62R
+  sprite: {fileID: 21300000, guid: 4aa7d8dde0704514e8c1eb581362cd55, type: 3}
+--- !u!114 &-8067045597419728526
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0acf9d941c83a04f8a81dd2e1565d27, type: 3}
+  m_Name: XtmRPlQh
+  m_EditorClassIdentifier: Game.Runtime::Game.Level.TileDefinition
+  id: XtmRPlQh
+  sprite: {fileID: 21300000, guid: 9682b8aab86fbe7498e23eb03ecf8cf9, type: 3}
+--- !u!114 &-6839184949751326714
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0acf9d941c83a04f8a81dd2e1565d27, type: 3}
+  m_Name: P7tN8Uie
+  m_EditorClassIdentifier: Game.Runtime::Game.Level.TileDefinition
+  id: P7tN8Uie
+  sprite: {fileID: 21300000, guid: 007953cc4d8d5f44e8caf157804e7497, type: 3}
+--- !u!114 &-6465604989439113196
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0acf9d941c83a04f8a81dd2e1565d27, type: 3}
+  m_Name: PhLoSXEz
+  m_EditorClassIdentifier: Game.Runtime::Game.Level.TileDefinition
+  id: PhLoSXEz
+  sprite: {fileID: 21300000, guid: 1eac0d93a544fd045bff02a12f34beae, type: 3}
+--- !u!114 &-3943798445972956626
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0acf9d941c83a04f8a81dd2e1565d27, type: 3}
+  m_Name: 6DAkxSUD
+  m_EditorClassIdentifier: Game.Runtime::Game.Level.TileDefinition
+  id: 6DAkxSUD
+  sprite: {fileID: 21300000, guid: b9de669bcd87e70458815da11a3b33ac, type: 3}
+--- !u!114 &-3479275875307041419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0acf9d941c83a04f8a81dd2e1565d27, type: 3}
+  m_Name: cUChhOle
+  m_EditorClassIdentifier: Game.Runtime::Game.Level.TileDefinition
+  id: cUChhOle
+  sprite: {fileID: 21300000, guid: 8a53896a9e6839e4b9a8cc961278c8c2, type: 3}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 319d6e2864767964b8a91a6e7d8c4d52, type: 3}
+  m_Name: TileSet_Default
+  m_EditorClassIdentifier: Game.Runtime::Game.Level.TileSet
+  baseSprite: {fileID: 21300000, guid: 7a194fe29bc8c6f48b906d677523d3b6, type: 3}
+  tiles:
+  - {fileID: -3943798445972956626}
+  - {fileID: 785168280290062754}
+  - {fileID: 8769538655196590150}
+  - {fileID: -6839184949751326714}
+  - {fileID: -6465604989439113196}
+  - {fileID: -8067045597419728526}
+  - {fileID: -8349339105641111045}
+  - {fileID: -3479275875307041419}
+  - {fileID: -8975328410940985624}
+  - {fileID: 9165382578715830526}
+  - {fileID: 7954269927657399674}
+  - {fileID: -8779799847944673022}
+--- !u!114 &785168280290062754
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0acf9d941c83a04f8a81dd2e1565d27, type: 3}
+  m_Name: KO5pHBIH
+  m_EditorClassIdentifier: Game.Runtime::Game.Level.TileDefinition
+  id: KO5pHBIH
+  sprite: {fileID: 21300000, guid: 25923c5c7cee43a48804b7421cff981e, type: 3}
+--- !u!114 &7954269927657399674
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0acf9d941c83a04f8a81dd2e1565d27, type: 3}
+  m_Name: tVeTKzVN
+  m_EditorClassIdentifier: Game.Runtime::Game.Level.TileDefinition
+  id: tVeTKzVN
+  sprite: {fileID: 21300000, guid: 49c3ecf6321ffc843842e804a523cb89, type: 3}
+--- !u!114 &8769538655196590150
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0acf9d941c83a04f8a81dd2e1565d27, type: 3}
+  m_Name: MOgypEGL
+  m_EditorClassIdentifier: Game.Runtime::Game.Level.TileDefinition
+  id: MOgypEGL
+  sprite: {fileID: 21300000, guid: 9af0205eb3b999f4bbc9304f0d1decf3, type: 3}
+--- !u!114 &9165382578715830526
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0acf9d941c83a04f8a81dd2e1565d27, type: 3}
+  m_Name: sn3nYKdY
+  m_EditorClassIdentifier: Game.Runtime::Game.Level.TileDefinition
+  id: sn3nYKdY
+  sprite: {fileID: 21300000, guid: 9079693cbadd8d744a20a9e1de859d95, type: 3}

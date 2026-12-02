@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03ecc7090e94404429b778b0f4746d70, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: Game.Runtime::Game.Core.GameConfig
+  flyDuration: 0.3
+  matchHoldDuration: 0.08
+  matchPopDuration: 0.2
+  shiftDuration: 0.2
+  blockedFadeDuration: 0.18
+  squashDuration: 0.07
+  landBounceDuration: 0.18
+  gatherDuration: 0.16
+  introLayerDelay: 0.13
+  introDropDuration: 0.5
+  introDropHeight: 3.2
+  openFlashDuration: 0.35
+  uiFont: {fileID: 11400000, guid: 8989d14498f2f4548a52cf9a238dbd59, type: 2}
+  uiTextMaterial: {fileID: 2100000, guid: c146fe4a5c63b054e8dfddcf3258df43, type: 2}
+  soundBank: {fileID: 11400000, guid: 4bae261ff83637b4880dd9497c803bce, type: 2}
+  masterVolume: 0.9
+  pitchVariation: 0.04
+  scoreSettings:
+    basePoints: 30
+    comboBonusPerStep: 10
+    maxComboBonus: 200
+    comboWindow: 4
+    levelCompleteBonus: 50
+  blockedTint: {r: 0.58, g: 0.66, b: 0.8, a: 1}
+  faceFill: 0.72
+  faceOffsetY: 0.04
+  shadowColor: {r: 0.05, g: 0.18, b: 0.05, a: 0.32}
+  shadowOffset: {x: 0.02, y: -0.07}
+  shadowScale: 1.06
+  trayTileRatio: 0.94
+  trayHeightRatio: 1.12
+  trayColor: {r: 0.95, g: 0.58, b: 0.2, a: 1}
+  trayRimColor: {r: 0.42, g: 0.2, b: 0.06, a: 1}
+  trayInnerColor: {r: 0.78, g: 0.4, b: 0.12, a: 1}
+  backgroundTop: {r: 0.24, g: 0.78, b: 0.92, a: 1}
+  backgroundMiddle: {r: 0.22, g: 0.82, b: 0.62, a: 1}
+  backgroundBottom: {r: 0.55, g: 0.92, b: 0.38, a: 1}
+  backgroundGlow: {r: 1, g: 0.98, b: 0.72, a: 1}
+  backgroundGlowStrength: 0.42
+  maxHalfCellLimit: 3
+  boardWidthRatio: 0.92
+  hudHeightRatio: 0.21
+  buttonsHeightRatio: 0.12
+  bottomMarginRatio: 0.06
+  trayBoardGapRatio: 0.02
+  maxSlotHeightRatio: 0.09

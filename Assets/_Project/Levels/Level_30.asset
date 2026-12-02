@@ -1,0 +1,431 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e2083674cb3f484399d3ca5da106848, type: 3}
+  m_Name: Level_30
+  m_EditorClassIdentifier: Game.Runtime::Game.Level.LevelData
+  tileSet: {fileID: 11400000, guid: b85143f5ef20f244fb0ef3841bc44e10, type: 2}
+  placements:
+  - position: {x: 0, y: 0}
+    layer: 0
+    typeIndex: 7
+  - position: {x: 4, y: 0}
+    layer: 0
+    typeIndex: 8
+  - position: {x: 12, y: 0}
+    layer: 0
+    typeIndex: 10
+  - position: {x: 14, y: 0}
+    layer: 0
+    typeIndex: 2
+  - position: {x: 2, y: 2}
+    layer: 0
+    typeIndex: 1
+  - position: {x: 8, y: 2}
+    layer: 0
+    typeIndex: 1
+  - position: {x: 10, y: 2}
+    layer: 0
+    typeIndex: 4
+  - position: {x: 14, y: 2}
+    layer: 0
+    typeIndex: 10
+  - position: {x: 2, y: 4}
+    layer: 0
+    typeIndex: 0
+  - position: {x: 6, y: 6}
+    layer: 0
+    typeIndex: 10
+  - position: {x: 10, y: 6}
+    layer: 0
+    typeIndex: 9
+  - position: {x: 12, y: 6}
+    layer: 0
+    typeIndex: 5
+  - position: {x: 14, y: 6}
+    layer: 0
+    typeIndex: 9
+  - position: {x: 2, y: 8}
+    layer: 0
+    typeIndex: 9
+  - position: {x: 4, y: 8}
+    layer: 0
+    typeIndex: 2
+  - position: {x: 6, y: 8}
+    layer: 0
+    typeIndex: 7
+  - position: {x: 8, y: 8}
+    layer: 0
+    typeIndex: 10
+  - position: {x: 2, y: 10}
+    layer: 0
+    typeIndex: 9
+  - position: {x: 8, y: 10}
+    layer: 0
+    typeIndex: 9
+  - position: {x: 10, y: 10}
+    layer: 0
+    typeIndex: 8
+  - position: {x: 12, y: 10}
+    layer: 0
+    typeIndex: 0
+  - position: {x: 0, y: 12}
+    layer: 0
+    typeIndex: 11
+  - position: {x: 4, y: 12}
+    layer: 0
+    typeIndex: 10
+  - position: {x: 10, y: 12}
+    layer: 0
+    typeIndex: 10
+  - position: {x: 12, y: 12}
+    layer: 0
+    typeIndex: 7
+  - position: {x: 14, y: 12}
+    layer: 0
+    typeIndex: 5
+  - position: {x: 0, y: 14}
+    layer: 0
+    typeIndex: 5
+  - position: {x: 4, y: 14}
+    layer: 0
+    typeIndex: 7
+  - position: {x: 8, y: 14}
+    layer: 0
+    typeIndex: 8
+  - position: {x: 14, y: 14}
+    layer: 0
+    typeIndex: 0
+  - position: {x: 0, y: 16}
+    layer: 0
+    typeIndex: 5
+  - position: {x: 10, y: 16}
+    layer: 0
+    typeIndex: 4
+  - position: {x: 14, y: 16}
+    layer: 0
+    typeIndex: 2
+  - position: {x: 6, y: 18}
+    layer: 0
+    typeIndex: 4
+  - position: {x: 12, y: 18}
+    layer: 0
+    typeIndex: 8
+  - position: {x: 5, y: 1}
+    layer: 1
+    typeIndex: 2
+  - position: {x: 7, y: 1}
+    layer: 1
+    typeIndex: 9
+  - position: {x: 11, y: 1}
+    layer: 1
+    typeIndex: 1
+  - position: {x: 13, y: 1}
+    layer: 1
+    typeIndex: 1
+  - position: {x: 1, y: 3}
+    layer: 1
+    typeIndex: 4
+  - position: {x: 7, y: 3}
+    layer: 1
+    typeIndex: 9
+  - position: {x: 9, y: 3}
+    layer: 1
+    typeIndex: 8
+  - position: {x: 13, y: 3}
+    layer: 1
+    typeIndex: 7
+  - position: {x: 11, y: 5}
+    layer: 1
+    typeIndex: 8
+  - position: {x: 1, y: 7}
+    layer: 1
+    typeIndex: 4
+  - position: {x: 3, y: 7}
+    layer: 1
+    typeIndex: 4
+  - position: {x: 7, y: 7}
+    layer: 1
+    typeIndex: 3
+  - position: {x: 9, y: 7}
+    layer: 1
+    typeIndex: 3
+  - position: {x: 11, y: 7}
+    layer: 1
+    typeIndex: 5
+  - position: {x: 1, y: 9}
+    layer: 1
+    typeIndex: 6
+  - position: {x: 7, y: 9}
+    layer: 1
+    typeIndex: 8
+  - position: {x: 11, y: 9}
+    layer: 1
+    typeIndex: 3
+  - position: {x: 3, y: 11}
+    layer: 1
+    typeIndex: 4
+  - position: {x: 9, y: 11}
+    layer: 1
+    typeIndex: 7
+  - position: {x: 11, y: 11}
+    layer: 1
+    typeIndex: 6
+  - position: {x: 13, y: 11}
+    layer: 1
+    typeIndex: 2
+  - position: {x: 13, y: 13}
+    layer: 1
+    typeIndex: 6
+  - position: {x: 1, y: 15}
+    layer: 1
+    typeIndex: 7
+  - position: {x: 3, y: 15}
+    layer: 1
+    typeIndex: 9
+  - position: {x: 7, y: 15}
+    layer: 1
+    typeIndex: 8
+  - position: {x: 13, y: 15}
+    layer: 1
+    typeIndex: 11
+  - position: {x: 7, y: 17}
+    layer: 1
+    typeIndex: 0
+  - position: {x: 13, y: 17}
+    layer: 1
+    typeIndex: 10
+  - position: {x: 8, y: 0}
+    layer: 2
+    typeIndex: 11
+  - position: {x: 0, y: 2}
+    layer: 2
+    typeIndex: 0
+  - position: {x: 4, y: 2}
+    layer: 2
+    typeIndex: 9
+  - position: {x: 6, y: 2}
+    layer: 2
+    typeIndex: 6
+  - position: {x: 0, y: 4}
+    layer: 2
+    typeIndex: 11
+  - position: {x: 6, y: 4}
+    layer: 2
+    typeIndex: 6
+  - position: {x: 8, y: 4}
+    layer: 2
+    typeIndex: 3
+  - position: {x: 12, y: 4}
+    layer: 2
+    typeIndex: 1
+  - position: {x: 0, y: 6}
+    layer: 2
+    typeIndex: 7
+  - position: {x: 2, y: 6}
+    layer: 2
+    typeIndex: 7
+  - position: {x: 4, y: 6}
+    layer: 2
+    typeIndex: 10
+  - position: {x: 8, y: 6}
+    layer: 2
+    typeIndex: 3
+  - position: {x: 10, y: 8}
+    layer: 2
+    typeIndex: 0
+  - position: {x: 12, y: 8}
+    layer: 2
+    typeIndex: 11
+  - position: {x: 0, y: 10}
+    layer: 2
+    typeIndex: 6
+  - position: {x: 4, y: 10}
+    layer: 2
+    typeIndex: 2
+  - position: {x: 6, y: 10}
+    layer: 2
+    typeIndex: 1
+  - position: {x: 8, y: 12}
+    layer: 2
+    typeIndex: 1
+  - position: {x: 2, y: 14}
+    layer: 2
+    typeIndex: 7
+  - position: {x: 6, y: 14}
+    layer: 2
+    typeIndex: 0
+  - position: {x: 12, y: 16}
+    layer: 2
+    typeIndex: 6
+  - position: {x: 0, y: 1}
+    layer: 3
+    typeIndex: 5
+  - position: {x: 4, y: 1}
+    layer: 3
+    typeIndex: 5
+  - position: {x: 6, y: 3}
+    layer: 3
+    typeIndex: 3
+  - position: {x: 0, y: 5}
+    layer: 3
+    typeIndex: 5
+  - position: {x: 4, y: 5}
+    layer: 3
+    typeIndex: 5
+  - position: {x: 8, y: 5}
+    layer: 3
+    typeIndex: 6
+  - position: {x: 12, y: 5}
+    layer: 3
+    typeIndex: 4
+  - position: {x: 2, y: 7}
+    layer: 3
+    typeIndex: 8
+  - position: {x: 10, y: 7}
+    layer: 3
+    typeIndex: 2
+  - position: {x: 0, y: 11}
+    layer: 3
+    typeIndex: 5
+  - position: {x: 4, y: 11}
+    layer: 3
+    typeIndex: 0
+  - position: {x: 6, y: 11}
+    layer: 3
+    typeIndex: 4
+  - position: {x: 8, y: 13}
+    layer: 3
+    typeIndex: 1
+  - position: {x: 2, y: 15}
+    layer: 3
+    typeIndex: 1
+  - position: {x: 6, y: 15}
+    layer: 3
+    typeIndex: 3
+  - position: {x: 12, y: 17}
+    layer: 3
+    typeIndex: 10
+  - position: {x: 5, y: 2}
+    layer: 4
+    typeIndex: 0
+  - position: {x: 1, y: 4}
+    layer: 4
+    typeIndex: 3
+  - position: {x: 11, y: 4}
+    layer: 4
+    typeIndex: 0
+  - position: {x: 3, y: 6}
+    layer: 4
+    typeIndex: 5
+  - position: {x: 7, y: 6}
+    layer: 4
+    typeIndex: 5
+  - position: {x: 1, y: 10}
+    layer: 4
+    typeIndex: 3
+  - position: {x: 5, y: 10}
+    layer: 4
+    typeIndex: 2
+  - position: {x: 7, y: 12}
+    layer: 4
+    typeIndex: 0
+  - position: {x: 3, y: 14}
+    layer: 4
+    typeIndex: 0
+  - position: {x: 7, y: 14}
+    layer: 4
+    typeIndex: 6
+  - position: {x: 1, y: 16}
+    layer: 4
+    typeIndex: 1
+  - position: {x: 11, y: 16}
+    layer: 4
+    typeIndex: 8
+  - position: {x: 13, y: 18}
+    layer: 4
+    typeIndex: 11
+  - position: {x: 5, y: 3}
+    layer: 5
+    typeIndex: 2
+  - position: {x: 11, y: 3}
+    layer: 5
+    typeIndex: 9
+  - position: {x: 3, y: 5}
+    layer: 5
+    typeIndex: 9
+  - position: {x: 7, y: 5}
+    layer: 5
+    typeIndex: 8
+  - position: {x: 5, y: 9}
+    layer: 5
+    typeIndex: 9
+  - position: {x: 1, y: 11}
+    layer: 5
+    typeIndex: 2
+  - position: {x: 3, y: 13}
+    layer: 5
+    typeIndex: 2
+  - position: {x: 7, y: 13}
+    layer: 5
+    typeIndex: 6
+  - position: {x: 11, y: 15}
+    layer: 5
+    typeIndex: 11
+  - position: {x: 1, y: 17}
+    layer: 5
+    typeIndex: 8
+  - position: {x: 12, y: 2}
+    layer: 6
+    typeIndex: 2
+  - position: {x: 4, y: 4}
+    layer: 6
+    typeIndex: 11
+  - position: {x: 10, y: 4}
+    layer: 6
+    typeIndex: 4
+  - position: {x: 2, y: 12}
+    layer: 6
+    typeIndex: 3
+  - position: {x: 6, y: 12}
+    layer: 6
+    typeIndex: 4
+  - position: {x: 2, y: 16}
+    layer: 6
+    typeIndex: 1
+  - position: {x: 0, y: 18}
+    layer: 6
+    typeIndex: 11
+  - position: {x: 2, y: 18}
+    layer: 6
+    typeIndex: 7
+  - position: {x: 12, y: 1}
+    layer: 7
+    typeIndex: 7
+  - position: {x: 10, y: 3}
+    layer: 7
+    typeIndex: 4
+  - position: {x: 2, y: 17}
+    layer: 7
+    typeIndex: 3
+  - position: {x: 13, y: 0}
+    layer: 8
+    typeIndex: 6
+  - position: {x: 11, y: 2}
+    layer: 8
+    typeIndex: 3
+  - position: {x: 9, y: 4}
+    layer: 8
+    typeIndex: 6
+  - position: {x: 3, y: 18}
+    layer: 8
+    typeIndex: 1
+  targetScore: 0
