@@ -12,6 +12,9 @@ namespace Game.Board
         public const int PartBase = 1;
         public const int PartFace = 2;
         public const int PartFlash = 3;
+        // How solid the ice cover looks (1 = fully opaque). Lower it to see the fruit through the ice more clearly.
+        private const float IceOpacity = 0.5f;
+
         public const int PartIce = 3; // shares the top slot with the flash: ice sits in front of the face
 
         private SpriteRenderer shadowRenderer;
@@ -271,7 +274,7 @@ namespace Game.Board
             shadowRenderer.color = shadow;
             if (iceRenderer != null)
             {
-                iceRenderer.color = new Color(1f, 1f, 1f, 0.82f * opacity * iceFade);
+                iceRenderer.color = new Color(1f, 1f, 1f, IceOpacity * opacity * iceFade);
             }
         }
 

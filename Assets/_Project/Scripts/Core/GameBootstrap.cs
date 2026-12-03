@@ -201,6 +201,8 @@ namespace Game.Core
         {
             EndLevel();
             phase = Phase.Menu;
+            AudioManager.PlayMusic(MusicId.Menu);
+            AudioManager.DuckMusic(1f);
             ui.Levels.CloseImmediate();
             SetupMenuDecor();
             var unlocked = SaveData.GetUnlocked(LevelCount);
@@ -370,6 +372,8 @@ namespace Game.Core
             ui.Glow.SetCombo(0);
             ui.Hud.SetHard(LevelPresets.IsHard(levelIndex));
             ui.Banner.Show(levelIndex + 1, LevelPresets.IsHard(levelIndex));
+            AudioManager.PlayMusic(LevelPresets.IsHard(levelIndex) ? MusicId.Hard : MusicId.Game);
+            AudioManager.DuckMusic(1f);
             inputUnlockTime = Time.time + boardView.IntroDuration * 0.9f;
             busyUntil = 0f;
             LoadPowerInventory();
@@ -666,6 +670,7 @@ namespace Game.Core
         private void OnLevelWon()
         {
             phase = Phase.Ended;
+            AudioManager.DuckMusic(0.25f);
             winStars = StarsFor(controller.Score);
             winReward = SaveData.Complete(levelIndex, winStars, LevelCount);
             LoadPowerInventory();
@@ -675,6 +680,7 @@ namespace Game.Core
         private void OnLevelLost()
         {
             phase = Phase.Ended;
+            AudioManager.DuckMusic(0.25f);
             endRoutine = StartCoroutine(LoseRoutine());
         }
 

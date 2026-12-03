@@ -3,10 +3,24 @@ using UnityEngine;
 
 namespace Game.Audio
 {
+    public enum MusicId
+    {
+        None,
+        Menu,
+        Game,
+        Hard
+    }
+
     public sealed class AudioManager : MonoBehaviour
     {
         private const string MuteKey = "sound_muted";
         private const int PoolSize = 10;
+
+        // Background music sits well under the sound effects so taps and matches stay clear.
+        private const float MusicVolume = 0.32f;
+        private const float MusicFadeOut = 0.6f;
+        private const float MusicFadeIn = 1.2f;
+        private const float MusicDuckSpeed = 1.5f;
 
         private static AudioManager instance;
 
@@ -16,6 +30,13 @@ namespace Game.Audio
         private float pitchVariation = 0.04f;
         private int next;
         private bool muted;
+        private AudioSource musicSource;
+        private MusicId wantedMusic;
+        private MusicId playingMusic;
+        private float musicLevel;
+        private float duck = 1f;
+        private float duckTarget = 1f;
+        private readonly AudioClip[] musicClips = new AudioClip[4];
 
         public static event Action<bool> MuteChanged;
 
@@ -46,9 +67,84 @@ namespace Game.Audio
                 manager.sources[i] = source;
             }
 
+            manager.musicSource = go.AddComponent<AudioSource>();
+            manager.musicSource.playOnAwake = false;
+            manager.musicSource.spatialBlend = 0f;
+            manager.musicSource.loop = true;
+            manager.musicSource.volume = 0f;
+
             manager.muted = PlayerPrefs.GetInt(MuteKey, 0) == 1;
             instance = manager;
             return manager;
+        }
+
+        /// <summary>Starts a background track (fading the old one out first). Asking for the track already playing does nothing.</summary>
+        public static void PlayMusic(MusicId id)
+        {
+            if (instance != null)
+            {
+                instance.wantedMusic = id;
+            }
+        }
+
+        /// <summary>Lowers the music (1 = normal, 0.3 = quiet) so a jingle can be heard. Fades smoothly.</summary>
+        public static void DuckMusic(float level)
+        {
+            if (instance != null)
+            {
+                instance.duckTarget = Mathf.Clamp01(level);
+            }
+        }
+
+        private AudioClip MusicClip(MusicId id)
+        {
+            if (id == MusicId.None)
+            {
+                return null;
+            }
+
+            var index = (int)id;
+            if (musicClips[index] == null)
+            {
+                var name = id == MusicId.Menu ? "music_menu_loop" : id == MusicId.Hard ? "music_hard_loop" : "music_game_loop";
+                musicClips[index] = Resources.Load<AudioClip>("Music/" + name);
+            }
+
+            return musicClips[index];
+        }
+
+        private void Update()
+        {
+            if (musicSource == null)
+            {
+                return;
+            }
+
+            var dt = Time.unscaledDeltaTime;
+            duck = Mathf.MoveTowards(duck, duckTarget, MusicDuckSpeed * dt);
+            if (playingMusic != wantedMusic)
+            {
+                // Fade the current track out, then switch.
+                musicLevel = Mathf.MoveTowards(musicLevel, 0f, dt / MusicFadeOut);
+                if (musicLevel <= 0.001f)
+                {
+                    musicSource.Stop();
+                    musicSource.clip = MusicClip(wantedMusic);
+                    playingMusic = wantedMusic;
+                    if (musicSource.clip != null)
+                    {
+                        musicSource.loop = true;
+                        musicSource.Play();
+                    }
+                }
+            }
+            else
+            {
+                var target = muted || playingMusic == MusicId.None ? 0f : 1f;
+                musicLevel = Mathf.MoveTowards(musicLevel, target, dt / (target > musicLevel ? MusicFadeIn : MusicFadeOut));
+            }
+
+            musicSource.volume = musicLevel * duck * MusicVolume * masterVolume;
         }
 
         public static void SetMuted(bool value)

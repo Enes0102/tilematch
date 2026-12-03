@@ -36,10 +36,13 @@ namespace Game.Editor
         public static void BuildWebGL()
         {
             PrepareContent();
+            WebGlTextureLimits.Apply();
 
+            // The server (GitHub Pages) already compresses what it sends, so the files stay plain. Data caching keeps the
+            // downloaded game in the browser, so a second visit does not download it again.
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
             PlayerSettings.WebGL.decompressionFallback = false;
-            PlayerSettings.WebGL.dataCaching = false;
+            PlayerSettings.WebGL.dataCaching = true;
             PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.None;
 
             var options = new BuildPlayerOptions
