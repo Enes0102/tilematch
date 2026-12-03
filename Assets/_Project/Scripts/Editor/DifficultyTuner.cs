@@ -21,9 +21,22 @@ namespace Game.Editor
         public static double Target(int levelIndex)
         {
             // Levels 1-30: 99% down to 72%. Levels 31-100 keep falling, from 72% to 52% at level 100.
-            var normal = levelIndex < 30
-                ? 99.0 - 27.0 * levelIndex / 29.0
-                : 72.0 - 20.0 * (levelIndex - 29) / 70.0;
+            // Every new mechanic phase (101-150 hidden tiles, 151-200 ice) starts a little easier and falls again.
+            double normal;
+            if (levelIndex < 30)
+            {
+                normal = 99.0 - 27.0 * levelIndex / 29.0;
+            }
+            else if (levelIndex < 100)
+            {
+                normal = 72.0 - 20.0 * (levelIndex - 29) / 70.0;
+            }
+            else
+            {
+                var phaseStart = levelIndex < 150 ? 100 : 150;
+                normal = (levelIndex < 150 ? 70.0 : 68.0) - 18.0 * (levelIndex - phaseStart) / 49.0;
+            }
+
             return LevelPresets.IsHard(levelIndex) ? normal - 22.0 : normal;
         }
 
@@ -126,8 +139,8 @@ namespace Game.Editor
                 Debug.Log(string.Format("TUNE level {0,2}{1} target {2,3:0}%  best {3,3:0}%  (seed {4}, types {5} was {6})",
                     i + 1, LevelPresets.IsHard(i) ? "*" : " ", target, bestRate, best.seed, best.typeCount, original.typeCount));
                 summary.AppendFormat("{0} {1:0}->{2:0}; ", i + 1, target, bestRate);
-                code.AppendFormat(System.Globalization.CultureInfo.InvariantCulture, "            Make({0}, {1}, {2}, {3}, LevelShape.{4}, {5}, {6}, {7:0.00}f, {8:0.00}f),\n",
-                    best.seed, best.tileCount, best.typeCount, best.layerCount, best.shape, best.widthUnits, best.heightUnits, best.layerDecay, best.shiftChance);
+                code.AppendFormat(System.Globalization.CultureInfo.InvariantCulture, "            Make({0}, {1}, {2}, {3}, LevelShape.{4}, {5}, {6}, {7:0.00}f, {8:0.00}f, {9:0.00}f, {10:0.00}f),\n",
+                    best.seed, best.tileCount, best.typeCount, best.layerCount, best.shape, best.widthUnits, best.heightUnits, best.layerDecay, best.shiftChance, best.hiddenShare, best.iceShare);
             }
 
             Debug.Log("TUNECODE\n" + code);

@@ -17,64 +17,85 @@ MonoBehaviour:
   - position: {x: 0, y: 0}
     layer: 0
     typeIndex: 3
+    kind: 0
   - position: {x: 2, y: 0}
     layer: 0
     typeIndex: 0
+    kind: 0
   - position: {x: 4, y: 0}
     layer: 0
     typeIndex: 2
+    kind: 0
   - position: {x: 6, y: 0}
     layer: 0
     typeIndex: 3
+    kind: 0
   - position: {x: 0, y: 2}
     layer: 0
     typeIndex: 2
+    kind: 0
   - position: {x: 2, y: 2}
     layer: 0
     typeIndex: 1
+    kind: 0
   - position: {x: 4, y: 2}
     layer: 0
     typeIndex: 1
+    kind: 0
   - position: {x: 6, y: 2}
     layer: 0
     typeIndex: 1
+    kind: 0
   - position: {x: 0, y: 4}
     layer: 0
     typeIndex: 0
+    kind: 0
   - position: {x: 2, y: 4}
     layer: 0
     typeIndex: 0
+    kind: 0
   - position: {x: 4, y: 4}
     layer: 0
     typeIndex: 0
+    kind: 0
   - position: {x: 6, y: 4}
     layer: 0
     typeIndex: 2
+    kind: 0
   - position: {x: 1, y: 1}
     layer: 1
     typeIndex: 1
+    kind: 0
   - position: {x: 3, y: 1}
     layer: 1
     typeIndex: 0
+    kind: 0
   - position: {x: 5, y: 1}
     layer: 1
     typeIndex: 2
+    kind: 0
   - position: {x: 1, y: 3}
     layer: 1
     typeIndex: 2
+    kind: 0
   - position: {x: 3, y: 3}
     layer: 1
     typeIndex: 0
+    kind: 0
   - position: {x: 7, y: 1}
     layer: 1
     typeIndex: 2
+    kind: 0
   - position: {x: 2, y: 2}
     layer: 2
     typeIndex: 1
+    kind: 0
   - position: {x: 4, y: 2}
     layer: 2
     typeIndex: 1
+    kind: 0
   - position: {x: 3, y: 4}
     layer: 2
     typeIndex: 3
+    kind: 0
   targetScore: 300

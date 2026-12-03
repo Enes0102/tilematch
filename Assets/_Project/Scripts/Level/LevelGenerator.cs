@@ -28,6 +28,12 @@ namespace Game.Level
         public int heightUnits;
         public float layerDecay;
         public float shiftChance;
+
+        /// <summary>Share (0 to 1) of the covered tiles that become question-mark tiles.</summary>
+        public float hiddenShare;
+
+        /// <summary>Share (0 to 1) of the tiles that become ice tiles.</summary>
+        public float iceShare;
     }
 
     public sealed class GeneratedLevel
@@ -425,6 +431,87 @@ namespace Game.Level
             return new SimResult { Order = order, GroupOfTile = groupOf };
         }
 
+        /// <summary>
+        /// Turns some tiles into ice or question-mark tiles. An ice tile is only chosen when one of its neighbours is taken
+        /// earlier in the solution, so the solution stays valid. Without any share set, nothing changes.
+        /// </summary>
+        private static void AssignKinds(LevelSettings s, List<TilePlacement> placements, List<int> order)
+        {
+            if (s.iceShare <= 0f && s.hiddenShare <= 0f)
+            {
+                return;
+            }
+
+            var rng = new System.Random(s.seed * 17 + 3);
+            var n = placements.Count;
+            var position = new int[n];
+            for (var i = 0; i < order.Count; i++)
+            {
+                position[order[i]] = i;
+            }
+
+            var kinds = new TileKind[n];
+            if (s.iceShare > 0f)
+            {
+                var candidates = new List<int>();
+                for (var i = 0; i < n; i++)
+                {
+                    for (var j = 0; j < n; j++)
+                    {
+                        if (j != i && position[j] < position[i] &&
+                            BoardModel.AreIceNeighbors(placements[i].position, placements[i].layer, placements[j].position, placements[j].layer))
+                        {
+                            candidates.Add(i);
+                            break;
+                        }
+                    }
+                }
+
+                Shuffle(candidates, rng);
+                var count = Math.Min(candidates.Count, Math.Max(1, (int)Math.Round(n * s.iceShare)));
+                for (var k = 0; k < count; k++)
+                {
+                    kinds[candidates[k]] = TileKind.Ice;
+                }
+            }
+
+            if (s.hiddenShare > 0f)
+            {
+                var plain = new BoardModel(placements);
+                var covered = new List<int>();
+                for (var i = 0; i < n; i++)
+                {
+                    if (kinds[i] == TileKind.Normal && plain.Tiles[i].IsBlocked)
+                    {
+                        covered.Add(i);
+                    }
+                }
+
+                Shuffle(covered, rng);
+                var count = Math.Min(covered.Count, Math.Max(1, (int)Math.Round(covered.Count * s.hiddenShare)));
+                for (var k = 0; k < count; k++)
+                {
+                    kinds[covered[k]] = TileKind.Hidden;
+                }
+            }
+
+            for (var i = 0; i < n; i++)
+            {
+                var p = placements[i];
+                p.kind = kinds[i];
+                placements[i] = p;
+            }
+        }
+
+        private static void Shuffle(List<int> list, System.Random rng)
+        {
+            for (var i = list.Count - 1; i > 0; i--)
+            {
+                var j = rng.Next(i + 1);
+                (list[i], list[j]) = (list[j], list[i]);
+            }
+        }
+
         private static GeneratedLevel Finish(LevelSettings s, List<(Vector2Int pos, int layer)> layout, SimResult sim, int attempt)
         {
             var groups = layout.Count / 3;
@@ -455,6 +542,8 @@ namespace Game.Level
             {
                 placements.Add(new TilePlacement(layout[i].pos, layout[i].layer, slots[sim.GroupOfTile[i]]));
             }
+
+            AssignKinds(s, placements, sim.Order);
 
             var board = new BoardModel(placements);
             var initialOpen = board.CountOpen();

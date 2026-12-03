@@ -21,6 +21,7 @@ namespace Game.Level
             private readonly int nodeLimit;
             private readonly int[] types;
             private readonly int[][] blockers;
+            private readonly int[][] iceNeighbors;
             private readonly bool[] removed;
             private readonly int[] trayCount;
             private readonly HashSet<ulong> failed = new HashSet<ulong>();
@@ -47,8 +48,23 @@ namespace Game.Level
                 trayCount = new int[maxType + 1];
                 removed = new bool[n];
                 blockers = new int[n][];
+                iceNeighbors = new int[n][];
                 for (var i = 0; i < n; i++)
                 {
+                    if (placements[i].kind == TileKind.Ice)
+                    {
+                        var near = new List<int>();
+                        for (var j = 0; j < n; j++)
+                        {
+                            if (j != i && BoardModel.AreIceNeighbors(placements[i].position, placements[i].layer, placements[j].position, placements[j].layer))
+                            {
+                                near.Add(j);
+                            }
+                        }
+
+                        iceNeighbors[i] = near.ToArray();
+                    }
+
                     var list = new List<int>();
                     for (var j = 0; j < n; j++)
                     {
@@ -108,6 +124,21 @@ namespace Game.Level
                     {
                         return false;
                     }
+                }
+
+                // Ice is open once any neighbour is gone (a tile with no neighbours is never frozen).
+                var ice = iceNeighbors[i];
+                if (ice != null && ice.Length > 0)
+                {
+                    for (var k = 0; k < ice.Length; k++)
+                    {
+                        if (removed[ice[k]])
+                        {
+                            return true;
+                        }
+                    }
+
+                    return false;
                 }
 
                 return true;

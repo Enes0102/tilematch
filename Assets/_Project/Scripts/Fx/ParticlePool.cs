@@ -81,6 +81,17 @@ namespace Game.Fx
             }
         }
 
+        /// <summary>
+        /// A particle is switched on between two Update calls, so it would be drawn once with whatever the renderer last had
+        /// (a white full-size disc at the world origin on first use). Start it invisible at its spawn point instead.
+        /// </summary>
+        private static void Prepare(SpriteRenderer renderer, Vector3 position)
+        {
+            renderer.transform.position = position;
+            renderer.transform.localScale = Vector3.zero;
+            renderer.color = new Color(1f, 1f, 1f, 0f);
+        }
+
         public void Burst(Vector3 position, Color baseColor, int count, float speed, float size)
         {
             for (var n = 0; n < count; n++)
@@ -108,6 +119,7 @@ namespace Game.Fx
                     Color = tint
                 };
                 renderers[i].sprite = star ? UiSprites.Star : UiSprites.Circle;
+                Prepare(renderers[i], position);
                 renderers[i].enabled = true;
             }
         }
@@ -134,6 +146,7 @@ namespace Game.Fx
                     Color = ConfettiColors[Random.Range(0, ConfettiColors.Length)]
                 };
                 renderers[i].sprite = UiSprites.Confetti;
+                Prepare(renderers[i], items[i].Position);
                 renderers[i].enabled = true;
             }
         }

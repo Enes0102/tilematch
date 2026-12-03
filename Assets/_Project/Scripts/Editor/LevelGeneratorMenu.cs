@@ -157,6 +157,7 @@ namespace Game.Editor
                 element.FindPropertyRelative("position").vector2IntValue = placements[i].position;
                 element.FindPropertyRelative("layer").intValue = placements[i].layer;
                 element.FindPropertyRelative("typeIndex").intValue = placements[i].typeIndex;
+                element.FindPropertyRelative("kind").intValue = (int)placements[i].kind;
             }
 
             so.ApplyModifiedPropertiesWithoutUndo();

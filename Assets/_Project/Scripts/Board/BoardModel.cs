@@ -12,6 +12,7 @@ namespace Game.Board
 
         private readonly List<BoardTile> tiles = new List<BoardTile>();
         private readonly float overlapThreshold;
+        private readonly int[][] iceNeighbors;
 
         public BoardModel(IReadOnlyList<TilePlacement> placements, float overlapThreshold = DefaultOverlapThreshold)
         {
@@ -24,7 +25,27 @@ namespace Game.Board
             for (var i = 0; i < placements.Count; i++)
             {
                 var p = placements[i];
-                tiles.Add(new BoardTile(i, p.position, p.layer, p.typeIndex));
+                tiles.Add(new BoardTile(i, p.position, p.layer, p.typeIndex, p.kind));
+            }
+
+            iceNeighbors = new int[tiles.Count][];
+            for (var i = 0; i < tiles.Count; i++)
+            {
+                if (tiles[i].Kind != TileKind.Ice)
+                {
+                    continue;
+                }
+
+                var list = new List<int>();
+                for (var j = 0; j < tiles.Count; j++)
+                {
+                    if (j != i && AreIceNeighbors(tiles[i].Position, tiles[i].Layer, tiles[j].Position, tiles[j].Layer))
+                    {
+                        list.Add(j);
+                    }
+                }
+
+                iceNeighbors[i] = list.ToArray();
             }
 
             RecalculateBlocked();
@@ -67,6 +88,8 @@ namespace Game.Board
                 if (tile.IsRemoved)
                 {
                     tile.IsBlocked = false;
+                    tile.IsCovered = false;
+                    tile.IsFrozen = false;
                     continue;
                 }
 
@@ -83,10 +106,39 @@ namespace Game.Board
                     blocked = OverlapRatio(tile.Position, other.Position) > overlapThreshold;
                 }
 
-                tile.IsBlocked = blocked;
+                var frozen = IsStillFrozen(i);
+                tile.IsCovered = blocked;
+                tile.IsFrozen = frozen;
+                tile.IsBlocked = blocked || frozen;
             }
 
             RemainingCount = remaining;
+        }
+
+        /// <summary>An ice tile stays frozen until one of its neighbours has been taken. One with no neighbours never freezes.</summary>
+        private bool IsStillFrozen(int index)
+        {
+            var neighbors = iceNeighbors[index];
+            if (neighbors == null || neighbors.Length == 0)
+            {
+                return false;
+            }
+
+            for (var k = 0; k < neighbors.Length; k++)
+            {
+                if (tiles[neighbors[k]].IsRemoved)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>Tiles on the same layer that touch each other, corners included, are ice neighbours.</summary>
+        public static bool AreIceNeighbors(Vector2Int a, int layerA, Vector2Int b, int layerB)
+        {
+            return layerA == layerB && Mathf.Max(Mathf.Abs(a.x - b.x), Mathf.Abs(a.y - b.y)) <= TileUnits;
         }
 
         public int CountOpen()

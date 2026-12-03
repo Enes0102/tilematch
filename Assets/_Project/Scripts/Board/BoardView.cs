@@ -217,7 +217,8 @@ namespace Game.Board
         {
             foreach (var pair in views)
             {
-                pair.Value.SetBlocked(pair.Key.IsBlocked);
+                pair.Value.SetBlocked(pair.Key.IsCovered);
+                pair.Value.SetFrozen(pair.Key.IsFrozen);
             }
         }
     }

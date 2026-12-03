@@ -142,7 +142,7 @@ namespace Game.Editor
                 .ToList();
         }
 
-        private static bool ProcessFile(string sourcePath, string targetPath, int margin)
+        internal static bool ProcessFile(string sourcePath, string targetPath, int margin)
         {
             var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
             if (!tex.LoadImage(File.ReadAllBytes(sourcePath)))
@@ -414,7 +414,7 @@ namespace Game.Editor
             return result;
         }
 
-        private static void ApplyImportSettings(string assetPath)
+        internal static void ApplyImportSettings(string assetPath)
         {
             var importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
             if (importer == null)

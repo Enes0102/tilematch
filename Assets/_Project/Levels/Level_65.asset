@@ -17,478 +17,637 @@ MonoBehaviour:
   - position: {x: 0, y: 0}
     layer: 0
     typeIndex: 0
+    kind: 0
   - position: {x: 2, y: 0}
     layer: 0
     typeIndex: 0
+    kind: 0
   - position: {x: 4, y: 0}
     layer: 0
     typeIndex: 4
+    kind: 0
   - position: {x: 6, y: 0}
     layer: 0
     typeIndex: 9
+    kind: 0
   - position: {x: 8, y: 0}
     layer: 0
     typeIndex: 2
+    kind: 0
   - position: {x: 10, y: 0}
     layer: 0
     typeIndex: 3
+    kind: 0
   - position: {x: 12, y: 0}
     layer: 0
     typeIndex: 10
+    kind: 0
   - position: {x: 14, y: 0}
     layer: 0
     typeIndex: 14
+    kind: 0
   - position: {x: 0, y: 2}
     layer: 0
     typeIndex: 3
+    kind: 0
   - position: {x: 2, y: 2}
     layer: 0
     typeIndex: 9
+    kind: 0
   - position: {x: 6, y: 2}
     layer: 0
     typeIndex: 3
+    kind: 0
   - position: {x: 8, y: 2}
     layer: 0
     typeIndex: 1
+    kind: 0
   - position: {x: 10, y: 2}
     layer: 0
     typeIndex: 11
+    kind: 0
   - position: {x: 12, y: 2}
     layer: 0
     typeIndex: 13
+    kind: 0
   - position: {x: 0, y: 4}
     layer: 0
     typeIndex: 9
+    kind: 0
   - position: {x: 4, y: 4}
     layer: 0
     typeIndex: 9
+    kind: 0
   - position: {x: 6, y: 4}
     layer: 0
     typeIndex: 1
+    kind: 0
   - position: {x: 8, y: 4}
     layer: 0
     typeIndex: 7
+    kind: 0
   - position: {x: 10, y: 4}
     layer: 0
     typeIndex: 8
+    kind: 0
   - position: {x: 12, y: 4}
     layer: 0
     typeIndex: 3
+    kind: 0
   - position: {x: 0, y: 6}
     layer: 0
     typeIndex: 10
+    kind: 0
   - position: {x: 2, y: 6}
     layer: 0
     typeIndex: 10
+    kind: 0
   - position: {x: 4, y: 6}
     layer: 0
     typeIndex: 2
+    kind: 0
   - position: {x: 8, y: 6}
     layer: 0
     typeIndex: 5
+    kind: 0
   - position: {x: 10, y: 6}
     layer: 0
     typeIndex: 5
+    kind: 0
   - position: {x: 12, y: 6}
     layer: 0
     typeIndex: 11
+    kind: 0
   - position: {x: 14, y: 6}
     layer: 0
     typeIndex: 5
+    kind: 0
   - position: {x: 0, y: 8}
     layer: 0
     typeIndex: 12
+    kind: 0
   - position: {x: 4, y: 8}
     layer: 0
     typeIndex: 5
+    kind: 0
   - position: {x: 6, y: 8}
     layer: 0
     typeIndex: 12
+    kind: 0
   - position: {x: 10, y: 8}
     layer: 0
     typeIndex: 5
+    kind: 0
   - position: {x: 12, y: 8}
     layer: 0
     typeIndex: 9
+    kind: 0
   - position: {x: 14, y: 8}
     layer: 0
     typeIndex: 7
+    kind: 0
   - position: {x: 0, y: 10}
     layer: 0
     typeIndex: 3
+    kind: 0
   - position: {x: 4, y: 10}
     layer: 0
     typeIndex: 13
+    kind: 0
   - position: {x: 6, y: 10}
     layer: 0
     typeIndex: 4
+    kind: 0
   - position: {x: 12, y: 10}
     layer: 0
     typeIndex: 11
+    kind: 0
   - position: {x: 14, y: 10}
     layer: 0
     typeIndex: 1
+    kind: 0
   - position: {x: 0, y: 12}
     layer: 0
     typeIndex: 13
+    kind: 0
   - position: {x: 2, y: 12}
     layer: 0
     typeIndex: 11
+    kind: 0
   - position: {x: 8, y: 12}
     layer: 0
     typeIndex: 15
+    kind: 0
   - position: {x: 10, y: 12}
     layer: 0
     typeIndex: 11
+    kind: 0
   - position: {x: 12, y: 12}
     layer: 0
     typeIndex: 14
+    kind: 0
   - position: {x: 14, y: 12}
     layer: 0
     typeIndex: 0
+    kind: 0
   - position: {x: 2, y: 14}
     layer: 0
     typeIndex: 14
+    kind: 0
   - position: {x: 4, y: 14}
     layer: 0
     typeIndex: 9
+    kind: 0
   - position: {x: 6, y: 14}
     layer: 0
     typeIndex: 1
+    kind: 0
   - position: {x: 8, y: 14}
     layer: 0
     typeIndex: 9
+    kind: 0
   - position: {x: 10, y: 14}
     layer: 0
     typeIndex: 0
+    kind: 0
   - position: {x: 12, y: 14}
     layer: 0
     typeIndex: 4
+    kind: 0
   - position: {x: 14, y: 14}
     layer: 0
     typeIndex: 12
+    kind: 0
   - position: {x: 6, y: 16}
     layer: 0
     typeIndex: 4
+    kind: 0
   - position: {x: 8, y: 16}
     layer: 0
     typeIndex: 10
+    kind: 0
   - position: {x: 12, y: 16}
     layer: 0
     typeIndex: 0
+    kind: 0
   - position: {x: 14, y: 16}
     layer: 0
     typeIndex: 5
+    kind: 0
   - position: {x: 0, y: 18}
     layer: 0
     typeIndex: 13
+    kind: 0
   - position: {x: 2, y: 18}
     layer: 0
     typeIndex: 7
+    kind: 0
   - position: {x: 4, y: 18}
     layer: 0
     typeIndex: 5
+    kind: 0
   - position: {x: 6, y: 18}
     layer: 0
     typeIndex: 3
+    kind: 0
   - position: {x: 8, y: 18}
     layer: 0
     typeIndex: 13
+    kind: 0
   - position: {x: 10, y: 18}
     layer: 0
     typeIndex: 13
+    kind: 0
   - position: {x: 12, y: 18}
     layer: 0
     typeIndex: 12
+    kind: 0
   - position: {x: 14, y: 18}
     layer: 0
     typeIndex: 14
+    kind: 0
   - position: {x: 2, y: 1}
     layer: 1
     typeIndex: 7
+    kind: 0
   - position: {x: 4, y: 1}
     layer: 1
     typeIndex: 3
+    kind: 0
   - position: {x: 10, y: 1}
     layer: 1
     typeIndex: 15
+    kind: 0
   - position: {x: 12, y: 1}
     layer: 1
     typeIndex: 11
+    kind: 0
   - position: {x: 0, y: 3}
     layer: 1
     typeIndex: 5
+    kind: 0
   - position: {x: 4, y: 3}
     layer: 1
     typeIndex: 6
+    kind: 0
   - position: {x: 6, y: 3}
     layer: 1
     typeIndex: 7
+    kind: 0
   - position: {x: 8, y: 3}
     layer: 1
     typeIndex: 6
+    kind: 0
   - position: {x: 12, y: 5}
     layer: 1
     typeIndex: 2
+    kind: 0
   - position: {x: 14, y: 5}
     layer: 1
     typeIndex: 4
+    kind: 0
   - position: {x: 0, y: 7}
     layer: 1
     typeIndex: 10
+    kind: 0
   - position: {x: 4, y: 7}
     layer: 1
     typeIndex: 14
+    kind: 0
   - position: {x: 6, y: 7}
     layer: 1
     typeIndex: 0
+    kind: 0
   - position: {x: 10, y: 7}
     layer: 1
     typeIndex: 12
+    kind: 0
   - position: {x: 12, y: 9}
     layer: 1
     typeIndex: 15
+    kind: 0
   - position: {x: 14, y: 9}
     layer: 1
     typeIndex: 1
+    kind: 0
   - position: {x: 0, y: 11}
     layer: 1
     typeIndex: 2
+    kind: 0
   - position: {x: 4, y: 13}
     layer: 1
     typeIndex: 8
+    kind: 0
   - position: {x: 6, y: 13}
     layer: 1
     typeIndex: 13
+    kind: 0
   - position: {x: 10, y: 13}
     layer: 1
     typeIndex: 15
+    kind: 0
   - position: {x: 12, y: 13}
     layer: 1
     typeIndex: 3
+    kind: 0
   - position: {x: 2, y: 17}
     layer: 1
     typeIndex: 10
+    kind: 0
   - position: {x: 6, y: 17}
     layer: 1
     typeIndex: 1
+    kind: 0
   - position: {x: 8, y: 17}
     layer: 1
     typeIndex: 12
+    kind: 0
   - position: {x: 12, y: 17}
     layer: 1
     typeIndex: 7
+    kind: 0
   - position: {x: 14, y: 17}
     layer: 1
     typeIndex: 2
+    kind: 0
   - position: {x: 3, y: 1}
     layer: 2
     typeIndex: 6
+    kind: 0
   - position: {x: 9, y: 1}
     layer: 2
     typeIndex: 6
+    kind: 0
   - position: {x: 13, y: 1}
     layer: 2
     typeIndex: 2
+    kind: 0
   - position: {x: 1, y: 3}
     layer: 2
     typeIndex: 8
+    kind: 0
   - position: {x: 7, y: 3}
     layer: 2
     typeIndex: 9
+    kind: 0
   - position: {x: 13, y: 5}
     layer: 2
     typeIndex: 1
+    kind: 0
   - position: {x: 1, y: 7}
     layer: 2
     typeIndex: 8
+    kind: 0
   - position: {x: 3, y: 7}
     layer: 2
     typeIndex: 4
+    kind: 0
   - position: {x: 7, y: 7}
     layer: 2
     typeIndex: 7
+    kind: 0
   - position: {x: 9, y: 7}
     layer: 2
     typeIndex: 0
+    kind: 0
   - position: {x: 13, y: 9}
     layer: 2
     typeIndex: 2
+    kind: 0
   - position: {x: 1, y: 11}
     layer: 2
     typeIndex: 9
+    kind: 0
   - position: {x: 5, y: 13}
     layer: 2
     typeIndex: 4
+    kind: 0
   - position: {x: 11, y: 13}
     layer: 2
     typeIndex: 12
+    kind: 0
   - position: {x: 1, y: 17}
     layer: 2
     typeIndex: 12
+    kind: 0
   - position: {x: 5, y: 17}
     layer: 2
     typeIndex: 14
+    kind: 0
   - position: {x: 9, y: 17}
     layer: 2
     typeIndex: 8
+    kind: 0
   - position: {x: 11, y: 17}
     layer: 2
     typeIndex: 8
+    kind: 0
   - position: {x: 14, y: 1}
     layer: 3
     typeIndex: 0
+    kind: 0
   - position: {x: 2, y: 7}
     layer: 3
     typeIndex: 8
+    kind: 0
   - position: {x: 8, y: 7}
     layer: 3
     typeIndex: 13
+    kind: 0
   - position: {x: 2, y: 11}
     layer: 3
     typeIndex: 8
+    kind: 0
   - position: {x: 0, y: 17}
     layer: 3
     typeIndex: 11
+    kind: 0
   - position: {x: 4, y: 17}
     layer: 3
     typeIndex: 0
+    kind: 0
   - position: {x: 10, y: 17}
     layer: 3
     typeIndex: 11
+    kind: 0
   - position: {x: 13, y: 2}
     layer: 4
     typeIndex: 4
+    kind: 0
   - position: {x: 3, y: 6}
     layer: 4
     typeIndex: 3
+    kind: 0
   - position: {x: 7, y: 6}
     layer: 4
     typeIndex: 2
+    kind: 0
   - position: {x: 1, y: 8}
     layer: 4
     typeIndex: 4
+    kind: 0
   - position: {x: 9, y: 8}
     layer: 4
     typeIndex: 11
+    kind: 0
   - position: {x: 1, y: 10}
     layer: 4
     typeIndex: 3
+    kind: 0
   - position: {x: 3, y: 10}
     layer: 4
     typeIndex: 2
+    kind: 0
   - position: {x: 3, y: 12}
     layer: 4
     typeIndex: 2
+    kind: 0
   - position: {x: 1, y: 16}
     layer: 4
     typeIndex: 7
+    kind: 0
   - position: {x: 3, y: 16}
     layer: 4
     typeIndex: 4
+    kind: 0
   - position: {x: 11, y: 16}
     layer: 4
     typeIndex: 13
+    kind: 0
   - position: {x: 5, y: 18}
     layer: 4
     typeIndex: 14
+    kind: 0
   - position: {x: 9, y: 18}
     layer: 4
     typeIndex: 6
+    kind: 0
   - position: {x: 13, y: 3}
     layer: 5
     typeIndex: 2
+    kind: 0
   - position: {x: 3, y: 5}
     layer: 5
     typeIndex: 14
+    kind: 0
   - position: {x: 7, y: 5}
     layer: 5
     typeIndex: 0
+    kind: 0
   - position: {x: 1, y: 9}
     layer: 5
     typeIndex: 8
+    kind: 0
   - position: {x: 9, y: 9}
     layer: 5
     typeIndex: 14
+    kind: 0
   - position: {x: 3, y: 11}
     layer: 5
     typeIndex: 3
+    kind: 0
   - position: {x: 1, y: 15}
     layer: 5
     typeIndex: 1
+    kind: 0
   - position: {x: 3, y: 15}
     layer: 5
     typeIndex: 15
+    kind: 0
   - position: {x: 11, y: 15}
     layer: 5
     typeIndex: 10
+    kind: 0
   - position: {x: 14, y: 2}
     layer: 6
     typeIndex: 5
+    kind: 0
   - position: {x: 2, y: 4}
     layer: 6
     typeIndex: 4
+    kind: 0
   - position: {x: 14, y: 4}
     layer: 6
     typeIndex: 3
+    kind: 0
   - position: {x: 6, y: 6}
     layer: 6
     typeIndex: 1
+    kind: 0
   - position: {x: 2, y: 8}
     layer: 6
     typeIndex: 2
+    kind: 0
   - position: {x: 8, y: 8}
     layer: 6
     typeIndex: 6
+    kind: 0
   - position: {x: 2, y: 10}
     layer: 6
     typeIndex: 12
+    kind: 0
   - position: {x: 8, y: 10}
     layer: 6
     typeIndex: 15
+    kind: 0
   - position: {x: 10, y: 10}
     layer: 6
     typeIndex: 1
+    kind: 0
   - position: {x: 4, y: 12}
     layer: 6
     typeIndex: 15
+    kind: 0
   - position: {x: 0, y: 14}
     layer: 6
     typeIndex: 1
+    kind: 0
   - position: {x: 0, y: 16}
     layer: 6
     typeIndex: 0
+    kind: 0
   - position: {x: 4, y: 16}
     layer: 6
     typeIndex: 10
+    kind: 0
   - position: {x: 10, y: 16}
     layer: 6
     typeIndex: 6
+    kind: 0
   - position: {x: 13, y: 4}
     layer: 7
     typeIndex: 1
+    kind: 0
   - position: {x: 9, y: 10}
     layer: 7
     typeIndex: 4
+    kind: 0
   - position: {x: 5, y: 12}
     layer: 7
     typeIndex: 15
+    kind: 0
   - position: {x: 1, y: 14}
     layer: 7
     typeIndex: 7
+    kind: 0
   - position: {x: 14, y: 3}
     layer: 8
     typeIndex: 15
+    kind: 0
   - position: {x: 8, y: 9}
     layer: 8
     typeIndex: 10
+    kind: 0
   - position: {x: 4, y: 11}
     layer: 8
     typeIndex: 0
+    kind: 0
   - position: {x: 6, y: 11}
     layer: 8
     typeIndex: 6
+    kind: 0
   - position: {x: 0, y: 15}
     layer: 8
     typeIndex: 6
+    kind: 0
   targetScore: 0

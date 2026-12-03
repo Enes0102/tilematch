@@ -13,6 +13,7 @@ namespace Game.Editor
         public static void PrepareContent()
         {
             UiArtProcessor.ProcessAll();
+            MechanicArtProcessor.ProcessAll();
             LevelGeneratorMenu.RunAll();
             TestLevelBuilder.Create();
             if (!UiContentBuilder.Prepare())

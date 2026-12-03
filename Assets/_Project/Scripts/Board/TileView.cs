@@ -12,11 +12,18 @@ namespace Game.Board
         public const int PartBase = 1;
         public const int PartFace = 2;
         public const int PartFlash = 3;
+        public const int PartIce = 3; // shares the top slot with the flash: ice sits in front of the face
 
         private SpriteRenderer shadowRenderer;
         private SpriteRenderer baseRenderer;
         private SpriteRenderer faceRenderer;
         private SpriteRenderer flashRenderer;
+        private SpriteRenderer iceRenderer;
+        private Sprite realFace;
+        private Sprite hiddenFace;
+        private bool covered;
+        private float iceFade = 1f;
+        private Coroutine melting;
         private Color blockedTint;
         private Color shadowColor;
         private float fadeDuration;
@@ -79,6 +86,8 @@ namespace Game.Board
             faceGo.transform.localPosition = new Vector3(0f, config.FaceOffsetY * tileWorldSize, 0f);
             faceRenderer = faceGo.AddComponent<SpriteRenderer>();
             faceRenderer.sprite = faceSprite;
+            realFace = faceSprite;
+            hiddenFace = tile.Kind == Game.Level.TileKind.Hidden ? MechanicArt.Get(MechanicArt.HiddenFace) : null;
             faceFill = config.FaceFill;
             FitTo(faceGo.transform, faceSprite, tileWorldSize * faceFill);
 
@@ -91,7 +100,98 @@ namespace Game.Board
             flashRenderer.enabled = false;
             FitTo(flashGo.transform, baseSprite, tileWorldSize);
 
-            SetBlocked(tile.IsBlocked, true);
+            if (tile.Kind == Game.Level.TileKind.Ice)
+            {
+                var iceSprite = MechanicArt.Get(MechanicArt.IceOverlay);
+                if (iceSprite != null)
+                {
+                    var iceGo = new GameObject("Ice");
+                    iceGo.transform.SetParent(transform, false);
+                    iceRenderer = iceGo.AddComponent<SpriteRenderer>();
+                    iceRenderer.sprite = iceSprite;
+                    FitTo(iceGo.transform, iceSprite, tileWorldSize * 1.03f);
+                    iceRenderer.enabled = tile.IsFrozen;
+                }
+            }
+
+            SetBlocked(tile.IsCovered, true);
+        }
+
+        /// <summary>Shows the ice cover while the tile is frozen and melts it away when it thaws.</summary>
+        public void SetFrozen(bool frozen, bool instant = false)
+        {
+            if (iceRenderer == null)
+            {
+                return;
+            }
+
+            if (melting != null)
+            {
+                StopCoroutine(melting);
+                melting = null;
+            }
+
+            if (frozen)
+            {
+                iceFade = 1f;
+                iceRenderer.transform.localScale = IceBaseScale();
+                iceRenderer.enabled = true;
+                ApplyColors();
+                return;
+            }
+
+            if (!iceRenderer.enabled)
+            {
+                return;
+            }
+
+            if (instant || !isActiveAndEnabled)
+            {
+                iceRenderer.enabled = false;
+                return;
+            }
+
+            melting = StartCoroutine(MeltRoutine());
+            Flash();
+        }
+
+        private Vector3 IceBaseScale()
+        {
+            var size = iceRenderer.sprite.bounds.size;
+            var largest = Mathf.Max(size.x, size.y);
+            var scale = largest > 0f ? worldSize * 1.03f / largest : 1f;
+            return new Vector3(scale, scale, 1f);
+        }
+
+        private IEnumerator MeltRoutine()
+        {
+            var baseScale = IceBaseScale();
+            var t = 0f;
+            while (t < 1f)
+            {
+                t += Time.deltaTime / 0.4f;
+                var u = Mathf.Clamp01(t);
+                iceFade = 1f - Ease.Evaluate(EaseType.OutQuad, u);
+                iceRenderer.transform.localScale = baseScale * (1f + 0.18f * u);
+                ApplyColors();
+                yield return null;
+            }
+
+            iceFade = 1f;
+            iceRenderer.enabled = false;
+            iceRenderer.transform.localScale = baseScale;
+            melting = null;
+        }
+
+        private void UpdateFace()
+        {
+            var showHidden = hiddenFace != null && covered;
+            var sprite = showHidden ? hiddenFace : realFace;
+            if (faceRenderer.sprite != sprite)
+            {
+                faceRenderer.sprite = sprite;
+                FitTo(faceRenderer.transform, sprite, worldSize * faceFill);
+            }
         }
 
         private static void FitTo(Transform target, Sprite sprite, float worldSize)
@@ -114,6 +214,8 @@ namespace Game.Board
 
         public void SetBlocked(bool blocked, bool instant = false)
         {
+            covered = blocked;
+            UpdateFace();
             var target = blocked ? 1f : 0f;
             if (fading != null)
             {
@@ -167,6 +269,10 @@ namespace Game.Board
             var shadow = shadowColor;
             shadow.a *= opacity;
             shadowRenderer.color = shadow;
+            if (iceRenderer != null)
+            {
+                iceRenderer.color = new Color(1f, 1f, 1f, 0.82f * opacity * iceFade);
+            }
         }
 
         private void Flash()
@@ -216,6 +322,10 @@ namespace Game.Board
             baseRenderer.sortingOrder = order + PartBase;
             faceRenderer.sortingOrder = order + PartFace;
             flashRenderer.sortingOrder = order + PartFlash;
+            if (iceRenderer != null)
+            {
+                iceRenderer.sortingOrder = order + PartIce;
+            }
         }
 
         private void StopMotion()
@@ -231,8 +341,8 @@ namespace Game.Board
 
         public void SetFace(Sprite sprite)
         {
-            faceRenderer.sprite = sprite;
-            FitTo(faceRenderer.transform, sprite, worldSize * faceFill);
+            realFace = sprite;
+            UpdateFace();
         }
 
         public void Highlight()
