@@ -3,57 +3,61 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Unity Web Player | TileMatch</title>
-    <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#1fb5a6">
+    <title>TileMatch</title>
+    <link rel="icon" type="image/png" href="TemplateData/icon.png">
+    <link rel="apple-touch-icon" href="TemplateData/icon.png">
+    <style>
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0f6f69; }
+      body {
+        display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(160deg, #19b9c9 0%, #35d49a 55%, #b6e84a 100%);
+        font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      }
+      /* The game is portrait: on a phone it fills the screen, on a computer it is a phone-shaped window. */
+      #game { position: relative; height: 100vh; height: 100dvh; aspect-ratio: 9 / 19.5; max-width: 100vw; overflow: hidden; background: #19b9c9; }
+      #unity-canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; background: #19b9c9; outline: none; }
+      #loader {
+        position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vmin;
+        background: linear-gradient(160deg, #19b9c9 0%, #35d49a 55%, #b6e84a 100%);
+        transition: opacity 0.4s ease;
+      }
+      #loader.done { opacity: 0; pointer-events: none; }
+      #loader img { width: 52%; max-width: 360px; border-radius: 22%; box-shadow: 0 1.2vmin 3vmin rgba(0, 60, 50, 0.35); animation: bob 1.6s ease-in-out infinite; }
+      #loader .name {
+        font-size: clamp(34px, 9vmin, 84px); font-weight: 900; letter-spacing: 0.02em; color: #fff8e7;
+        -webkit-text-stroke: 0.9vmin #1f6b3a; paint-order: stroke fill; text-shadow: 0 0.8vmin 0 #123d22;
+      }
+      #bar { width: 56%; max-width: 380px; height: 3.2vmin; min-height: 14px; max-height: 26px; border-radius: 999px; background: rgba(5, 70, 56, 0.85); padding: 4px; box-sizing: border-box; }
+      #bar-fill { height: 100%; width: 3%; border-radius: 999px; background: linear-gradient(180deg, #ffb347, #f27d1a); transition: width 0.2s ease; }
+      #hint { color: #fff8e7; font-size: clamp(13px, 2.6vmin, 22px); font-weight: 700; text-shadow: 0 2px 0 rgba(18, 61, 34, 0.6); }
+      #error { display: none; position: absolute; left: 6%; right: 6%; bottom: 8%; padding: 14px; border-radius: 14px; background: #b3261e; color: #fff; font-size: 15px; text-align: center; }
+      @keyframes bob { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-1.2vmin) scale(1.03); } }
+    </style>
   </head>
   <body>
-    <div id="unity-container" class="unity-desktop">
-      <div id="unity-fullscreen-container">
-        <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
-        <div id="unity-loading-container">
-          <div id="unity-loading-bar">
-            <div id="unity-logo"></div>
-            <div id="unity-progress-bar-empty">
-              <div id="unity-progress-bar-full"></div>
-            </div>
-          </div>
-        </div>
+    <div id="game">
+      <canvas id="unity-canvas" tabindex="-1"></canvas>
+      <div id="loader">
+        <img src="TemplateData/icon.png" alt="TileMatch">
+        <div class="name">Tile Match</div>
+        <div id="bar"><div id="bar-fill"></div></div>
+        <div id="hint">Loading...</div>
       </div>
-      <div id="unity-warning"> </div>
-      <div id="unity-footer">
-        <div id="unity-logo-title-footer"></div>
-        <div id="unity-fullscreen-button"></div>
-        <div id="unity-build-title">TileMatch</div>
-      </div>
+      <div id="error"></div>
     </div>
     <script>
-      let canvas = document.querySelector("#unity-canvas");
-      let fullscreenContainer = document.querySelector("#unity-fullscreen-container");
+      var canvas = document.querySelector("#unity-canvas");
+      var loader = document.querySelector("#loader");
+      var barFill = document.querySelector("#bar-fill");
+      var hint = document.querySelector("#hint");
+      var errorBox = document.querySelector("#error");
 
-      // Shows a temporary message banner/ribbon for a few seconds, or
-      // a permanent error message on top of the canvas if type=='error'.
-      // If type=='warning', a yellow highlight color is used.
-      // Modify or remove this function to customize the visually presented
-      // way that non-critical warnings and error messages are presented to the
-      // user.
-      function unityShowBanner(msg, type) {
-        var warningBanner = document.querySelector("#unity-warning");
-        function updateBannerVisibility() {
-          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
-        }
-        var div = document.createElement('div');
-        div.innerHTML = msg;
-        warningBanner.appendChild(div);
-        if (type == 'error') div.style = 'background: red; padding: 10px;';
-        else {
-          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
-          setTimeout(function() {
-            warningBanner.removeChild(div);
-            updateBannerVisibility();
-          }, 5000);
-        }
-        updateBannerVisibility();
+      function showError(message) {
+        errorBox.style.display = "block";
+        errorBox.textContent = message;
       }
 
       var buildUrl = "Build";
@@ -64,88 +68,33 @@
         frameworkUrl: buildUrl + "/WebGL.framework.js",
         codeUrl: buildUrl + "/WebGL.wasm",
         streamingAssetsUrl: "StreamingAssets",
-
-        // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
-        // you can pass fullscreenElementID: "my-unity-fullscreen-container-id", in this configuration field to
-        // explicitly point to the element tree root that is displayed in fullscreen mode.
-        fullscreenElementID: "unity-fullscreen-container",
-
         companyName: "DefaultCompany",
         productName: "TileMatch",
         productVersion: "1.0",
-        showBanner: unityShowBanner,
-        // errorHandler: function(err, url, line) {
-        //    alert("error " + err + " occurred at line " + line);
-        //    // Return 'true' if you handled this error and don't want Unity
-        //    // to process it further, 'false' otherwise.
-        //    return true;
-        // },
+        showBanner: function (msg, type) { if (type == "error") { showError(msg); } else { console.warn(msg); } }
       };
 
-      // By default, Unity keeps WebGL canvas render target size matched with
-      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
-      // Set this to false if you want to decouple this synchronization from
-      // happening inside the engine, and you would instead like to size up
-      // the canvas DOM size and WebGL render target sizes yourself.
-      // config.matchWebGLToCanvasSize = false;
-
-      // If you would like all file writes inside Unity Application.persistentDataPath
-      // directory to automatically persist so that the contents are remembered when
-      // the user revisits the site the next time, uncomment the following line:
-      // config.autoSyncPersistentDataPath = true;
-      // This autosyncing is currently not the default behavior to avoid regressing
-      // existing user projects that might rely on the earlier manual
-      // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
-      // expected to change.
-
+      // Phones draw the game at no more than 1.5 pixels per screen point, which is much cheaper;
+      // "?dpr=1.5" (any number) in the address overrides it for quick tests.
       if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        // Mobile device style: fill the whole browser client area with the game canvas:
-
-        var meta = document.createElement('meta');
-        meta.name = 'viewport';
-        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
-        document.getElementsByTagName('head')[0].appendChild(meta);
-        document.querySelector("#unity-container").className = "unity-mobile";
-        canvas.className = "unity-mobile";
-
-        // To lower canvas resolution on mobile devices to gain some
-        // performance, uncomment the following line:
-        var dprParam = parseFloat(new URLSearchParams(window.location.search).get('dpr'));
+        var dprParam = parseFloat(new URLSearchParams(window.location.search).get("dpr"));
         config.devicePixelRatio = dprParam > 0 ? dprParam : Math.min(window.devicePixelRatio || 1, 1.5);
-
-
-      } else {
-        // Desktop style: Render the game canvas container in a window that can be maximized to fullscreen:
-        fullscreenContainer.style.width = "960px";
-        fullscreenContainer.style.height = "600px";
       }
-
 
       var script = document.createElement("script");
       script.src = loaderUrl;
-      script.onload = () => {
-        const loadingContainer = document.querySelector("#unity-loading-container");
-        const progressBarFull = document.querySelector("#unity-progress-bar-full");
-
-        createUnityInstance(canvas, config, (progress) => {
-          if (progress < 1) {
-            loadingContainer.style.display = "block";
-            progressBarFull.style.width = 100 * progress + "%";
-          } else {
-            loadingContainer.style.display = "none";
-          }
-        }).then((unityInstance) => {
-                document.querySelector("#unity-fullscreen-button").onclick = () => {
-                  unityInstance.SetFullscreen(1);
-                };
-
-              }).catch((message) => {
-                alert(message);
-              });
-            };
-
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (progress) {
+          barFill.style.width = Math.max(3, Math.round(progress * 100)) + "%";
+          if (progress >= 0.9) { hint.textContent = "Almost ready..."; }
+        }).then(function (unityInstance) {
+          loader.classList.add("done");
+          setTimeout(function () { loader.style.display = "none"; }, 450);
+        }).catch(function (message) {
+          showError(String(message));
+        });
+      };
       document.body.appendChild(script);
-
     </script>
   </body>
 </html>
