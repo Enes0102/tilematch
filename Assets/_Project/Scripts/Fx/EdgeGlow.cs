@@ -36,7 +36,7 @@ namespace Game.Fx
             }
 
             var level = Mathf.Clamp01((combo - 4) / 8f);
-            target = Mathf.Lerp(0.08f, 0.18f, level);
+            target = Mathf.Lerp(0.06f, 0.14f, level);
             tint = Color.Lerp(Warm, Hot, level);
         }
 

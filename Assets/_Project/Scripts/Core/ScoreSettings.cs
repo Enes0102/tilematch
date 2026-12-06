@@ -9,7 +9,7 @@ namespace Game.Core
         [SerializeField] private int basePoints = 30;
         [SerializeField] private int comboBonusPerStep = 10;
         [SerializeField] private int maxComboBonus = 200;
-        [SerializeField] private float comboWindow = 4f;
+        [SerializeField] private float comboWindow = 5.2f;
         [SerializeField] private int levelCompleteBonus = 50;
 
         public int BasePoints => basePoints;

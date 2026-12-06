@@ -38,6 +38,16 @@ namespace Game.Level
         [SerializeField] private List<TilePlacement> placements = new List<TilePlacement>();
         [SerializeField] private int targetScore;
 
+        /// <summary>Makes a level while the game runs (the daily level), which is not an asset on disk.</summary>
+        public static LevelData Create(TileSet tileSet, IEnumerable<TilePlacement> placements, int targetScore = 0)
+        {
+            var data = CreateInstance<LevelData>();
+            data.tileSet = tileSet;
+            data.placements = new List<TilePlacement>(placements);
+            data.targetScore = targetScore;
+            return data;
+        }
+
         public TileSet TileSet => tileSet;
         public IReadOnlyList<TilePlacement> Placements => placements;
         public int TargetScore => targetScore;

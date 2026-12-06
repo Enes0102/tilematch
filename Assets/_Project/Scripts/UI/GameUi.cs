@@ -58,17 +58,24 @@ namespace Game.UI
 
         public MainMenuView Menu { get; private set; }
         public LevelSelectView Levels { get; private set; }
+        public SplashView Splash { get; private set; }
+        public ShopView Shop { get; private set; }
+        public ProfileView Profile { get; private set; }
+        public SettingsView Settings { get; private set; }
+        public ProfileEditView ProfileEdit { get; private set; }
+        public StreakView Streak { get; private set; }
 
         /// <summary>Gives every screen its decorative fruit tiles; safe to call repeatedly.</summary>
         public void SetDecor(Sprite baseSprite, System.Collections.Generic.IReadOnlyList<Sprite> faces)
         {
+            AvatarKit.SetFaces(faces);
             Menu.SetDecor(baseSprite, faces);
             Levels.SetDecor(baseSprite, faces);
             Win.SetDecor(baseSprite, faces, Color.white, true);
             Lose.SetDecor(baseSprite, faces, new Color(0.62f, 0.68f, 0.8f, 1f), false);
         }
 
-        public bool ModalOpen => Pause.IsOpen || Win.IsOpen || Lose.IsOpen || Menu.IsOpen || Levels.IsOpen;
+        public bool ModalOpen => Pause.IsOpen || Win.IsOpen || Lose.IsOpen || Menu.IsOpen || Levels.IsOpen || Shop.IsOpen || Profile.IsOpen || Settings.IsOpen || ProfileEdit.IsOpen || Streak.IsOpen;
 
         public static GameUi Create(Transform parent, Camera camera, GameConfig config)
         {
@@ -114,6 +121,12 @@ namespace Game.UI
             ui.Lose = LoseView.Create(ui.canvasRect);
             ui.Menu = MainMenuView.Create(ui.canvasRect);
             ui.Levels = LevelSelectView.Create(ui.canvasRect);
+            ui.Profile = ProfileView.Create(ui.canvasRect);
+            ui.Settings = SettingsView.Create(ui.canvasRect);
+            ui.Streak = StreakView.Create(ui.canvasRect);
+            ui.ProfileEdit = ProfileEditView.Create(ui.canvasRect);
+            ui.Shop = ShopView.Create(ui.canvasRect);
+            ui.Splash = SplashView.Create(ui.canvasRect);
             return ui;
         }
 

@@ -18,7 +18,10 @@ namespace Game.UI
     public sealed class GameHud : MonoBehaviour
     {
         private const float BarWidth = 680f;
-        private const float BarHeight = 40f;
+        private const float BarHeight = 44f;
+        // The artist's frame: its hole is this share of the picture's height, and the ring around it is this share on every side.
+        private const float FrameHoleShare = 0.565f;
+        private const float FrameRingShare = 0.217f;
         private static readonly float[] StarThresholds = { 0.4f, 0.7f, 0.95f };
 
         private readonly Image[] starFills = new Image[3];
@@ -106,6 +109,9 @@ namespace Game.UI
             rect.gameObject.AddComponent<GraphicRaycaster>();
         }
 
+        private const float ComboRestScale = 0.8f;
+        private const float TimerHeight = 20f;
+
         private void BuildTop(RectTransform hud)
         {
             var top = new Vector2(0.5f, 1f);
@@ -139,11 +145,24 @@ namespace Game.UI
             UiKit.Place(bar, top, new Vector2(BarWidth, BarHeight), new Vector2(0f, -318f));
             var barShadow = UiKit.Img(bar, "Shadow", UiSprites.SoftShadow, new Color(0.02f, 0.14f, 0.2f, 0.35f));
             UiKit.Stretch(barShadow.rectTransform, -16, -26, -16, -2);
-            var barFrame = UiKit.Img(bar, "Frame", UiSprites.Round, new Color(0.85f, 1f, 1f, 0.95f), 0.5f);
-            UiKit.Stretch(barFrame.rectTransform, -11, -11, -11, -11);
-            var barOutline = UiKit.Img(bar, "Outline", UiSprites.Round, Palette.Darken(Palette.Deep, 0.7f), 0.5f);
-            UiKit.Stretch(barOutline.rectTransform, -7, -7, -7, -7);
-            var barBack = UiKit.Img(bar, "Back", UiSprites.Round, new Color(0.03f, 0.2f, 0.27f, 1f), 0.5f);
+            // The artist's bar pictures, when they are there: a frame drawn over the top, a gold pill as the fill.
+            var progressTrackArt = UiArt.Get("progress_track");
+            var progressFillArt = UiArt.Get("progress_fill");
+            var progressArt = progressTrackArt != null && progressFillArt != null;
+            if (!progressArt)
+            {
+                var barFrame = UiKit.Img(bar, "Frame", UiSprites.Round, new Color(0.85f, 1f, 1f, 0.95f), 0.5f);
+                UiKit.Stretch(barFrame.rectTransform, -11, -11, -11, -11);
+                var barOutline = UiKit.Img(bar, "Outline", UiSprites.Round, Palette.Darken(Palette.Deep, 0.7f), 0.5f);
+                UiKit.Stretch(barOutline.rectTransform, -7, -7, -7, -7);
+            }
+
+            // A dark teal back in a true capsule shape, exactly the shape of the frame's hole (a sliced round rectangle this
+            // small bends into a lens and leaves the corners empty).
+            var backColour = new Color(0.04f, 0.26f, 0.32f, 1f);
+            var barBack = progressArt
+                ? UiKit.SlicedArt(bar, "Back", UiSprites.Capsule, BarHeight, backColour)
+                : UiKit.Img(bar, "Back", UiSprites.Round, backColour, 0.5f);
             UiKit.Stretch(barBack.rectTransform);
 
             fillMask = UiKit.Rect("FillMask", bar);
@@ -153,14 +172,27 @@ namespace Game.UI
             fillMask.offsetMin = Vector2.zero;
             fillMask.offsetMax = Vector2.zero;
             fillMask.gameObject.AddComponent<RectMask2D>();
-            var fill = UiKit.Img(fillMask, "Fill", UiSprites.RoundGradient, Palette.Yellow, 0.5f);
+            var fill = progressArt
+                ? UiKit.SlicedArt(fillMask, "Fill", progressFillArt, BarHeight, Color.white)
+                : UiKit.Img(fillMask, "Fill", UiSprites.RoundGradient, Palette.Yellow, 0.5f);
             fill.rectTransform.anchorMin = new Vector2(0f, 0f);
             fill.rectTransform.anchorMax = new Vector2(0f, 1f);
             fill.rectTransform.pivot = new Vector2(0f, 0.5f);
             fill.rectTransform.sizeDelta = new Vector2(BarWidth, 0f);
             fill.rectTransform.anchoredPosition = Vector2.zero;
-            var fillGloss = UiKit.Img(fill.rectTransform, "Gloss", UiSprites.Gloss, Color.white, 0.5f);
-            UiKit.Stretch(fillGloss.rectTransform, 2, 2, 2, 2);
+            if (!progressArt)
+            {
+                var fillGloss = UiKit.Img(fill.rectTransform, "Gloss", UiSprites.Gloss, Color.white, 0.5f);
+                UiKit.Stretch(fillGloss.rectTransform, 2, 2, 2, 2);
+            }
+            else
+            {
+                // The frame's hole is the bar itself; the ring reaches beyond it by the same amount on every side.
+                var frameHeight = BarHeight / FrameHoleShare;
+                var ring = frameHeight * FrameRingShare;
+                var frame = UiKit.SlicedArt(bar, "FrameArt", progressTrackArt, frameHeight, Color.white);
+                UiKit.Stretch(frame.rectTransform, -ring, -ring, -ring, -ring);
+            }
 
             for (var i = 0; i < 3; i++)
             {
@@ -179,26 +211,57 @@ namespace Game.UI
             }
 
             comboRoot = UiKit.Rect("Combo", hud);
-            UiKit.Place(comboRoot, top, new Vector2(340f, 74f), new Vector2(0f, -422f));
+            UiKit.Place(comboRoot, top, new Vector2(340f, 74f), new Vector2(0f, -414f));
             comboGroup = comboRoot.gameObject.AddComponent<CanvasGroup>();
             comboGroup.alpha = 0f;
-            var comboOutline = UiKit.Img(comboRoot, "Outline", UiSprites.Round, Palette.ForestDark, 0.4f);
-            UiKit.Stretch(comboOutline.rectTransform, -7, -7, -7, -7);
-            comboEdge = UiKit.Img(comboRoot, "Edge", UiSprites.Round, Palette.Darken(Palette.Orange, 0.3f), 0.4f);
-            UiKit.Stretch(comboEdge.rectTransform, 0, -6, 0, 6);
-            comboBody = UiKit.Img(comboRoot, "Body", UiSprites.RoundGradient, Palette.Orange, 0.4f);
-            UiKit.Stretch(comboBody.rectTransform);
-            var comboGloss = UiKit.Img(comboRoot, "Gloss", UiSprites.Gloss, Color.white, 0.4f);
-            UiKit.Stretch(comboGloss.rectTransform, 3, 3, 3, 3);
-            comboLabel = UiKit.Label(comboRoot, "Label", "Combo x2", 50f, Palette.Cream, Palette.ForestDark, 0.32f, false);
+            // The pill and its timer sit in a box a little smaller than their full size, so they cover less of the board.
+            // (The pop animation scales comboRoot itself, this box only sets the resting size.)
+            var comboBox = UiKit.Rect("Box", comboRoot);
+            UiKit.Stretch(comboBox);
+            comboBox.localScale = new Vector3(ComboRestScale, ComboRestScale, 1f);
+            var badgeArt = UiArt.Get("combo_badge");
+            if (badgeArt != null)
+            {
+                var badge = UiKit.SlicedArt(comboBox, "BadgeArt", badgeArt, 94f, Color.white);
+                UiKit.Stretch(badge.rectTransform, -8, -10, -8, -4);
+            }
+            else
+            {
+                var comboOutline = UiKit.Img(comboBox, "Outline", UiSprites.Round, Palette.ForestDark, 0.4f);
+                UiKit.Stretch(comboOutline.rectTransform, -7, -7, -7, -7);
+                comboEdge = UiKit.Img(comboBox, "Edge", UiSprites.Round, Palette.Darken(Palette.Orange, 0.3f), 0.4f);
+                UiKit.Stretch(comboEdge.rectTransform, 0, -6, 0, 6);
+                comboBody = UiKit.Img(comboBox, "Body", UiSprites.RoundGradient, Palette.Orange, 0.4f);
+                UiKit.Stretch(comboBody.rectTransform);
+                var comboGloss = UiKit.Img(comboBox, "Gloss", UiSprites.Gloss, Color.white, 0.4f);
+                UiKit.Stretch(comboGloss.rectTransform, 3, 3, 3, 3);
+            }
+
+            comboLabel = UiKit.Label(comboBox, "Label", "Combo x2", 54f, Palette.Cream, Palette.ForestDark, 0.3f, true, true);
             UiKit.Stretch(comboLabel.rectTransform);
             comboLabel.rectTransform.anchoredPosition = new Vector2(0f, 3f);
+            if (badgeArt != null)
+            {
+                // Same area as the badge picture, and centred on the letters themselves.
+                UiKit.Stretch(comboLabel.rectTransform, -8, -10, -8, -4);
+                comboLabel.gameObject.AddComponent<CurvedText>();
+            }
 
-            var timer = UiKit.Rect("Timer", comboRoot);
-            UiKit.Place(timer, new Vector2(0.5f, 0f), new Vector2(240f, 16f), new Vector2(0f, -26f));
-            var timerOutline = UiKit.Img(timer, "Outline", UiSprites.Round, Palette.ForestDark, 0.25f);
+            var timer = UiKit.Rect("Timer", comboBox);
+            UiKit.Place(timer, new Vector2(0.5f, 0f), new Vector2(250f, TimerHeight), new Vector2(0f, -30f));
+            // The track is drawn in code (a clean dark rim): the artist's track picture has a soft glowing edge that looks
+            // blurry at this small size. The fill uses the artist's picture.
+            var timerFillArt = UiArt.Get("combo_timer_fill");
+            var timerArt = timerFillArt != null;
+            // The rail is a clean capsule (the badge picture, tinted dark): a sliced round sprite this small bends into a lens.
+            var capsule = UiArt.Get("combo_badge");
+            var timerOutline = capsule != null
+                ? UiKit.SlicedArt(timer, "Outline", capsule, TimerHeight + 10f, Palette.ForestDark)
+                : UiKit.Img(timer, "Outline", UiSprites.Round, Palette.ForestDark, 0.25f);
             UiKit.Stretch(timerOutline.rectTransform, -5, -5, -5, -5);
-            var timerBack = UiKit.Img(timer, "Back", UiSprites.Round, new Color(0.1f, 0.25f, 0.08f, 1f), 0.25f);
+            var timerBack = capsule != null
+                ? UiKit.SlicedArt(timer, "Back", capsule, TimerHeight, new Color(0.1f, 0.25f, 0.08f, 1f))
+                : UiKit.Img(timer, "Back", UiSprites.Round, new Color(0.1f, 0.25f, 0.08f, 1f), 0.25f);
             UiKit.Stretch(timerBack.rectTransform);
             var maskRect = UiKit.Rect("Mask", timer);
             maskRect.anchorMin = Vector2.zero;
@@ -206,12 +269,15 @@ namespace Game.UI
             maskRect.offsetMin = Vector2.zero;
             maskRect.offsetMax = Vector2.zero;
             maskRect.gameObject.AddComponent<RectMask2D>();
-            var timerFill = UiKit.Img(maskRect, "Fill", UiSprites.Round, Palette.Yellow, 0.25f);
+            var timerFill = timerArt
+                ? UiKit.SlicedArt(maskRect, "Fill", timerFillArt, TimerHeight, Color.white)
+                : UiKit.Img(maskRect, "Fill", UiSprites.Round, Palette.Yellow, 0.25f);
             timerFill.rectTransform.anchorMin = Vector2.zero;
             timerFill.rectTransform.anchorMax = Vector2.one;
             timerFill.rectTransform.offsetMin = Vector2.zero;
             timerFill.rectTransform.offsetMax = Vector2.zero;
             comboTimerFill = maskRect;
+
             comboRoot.gameObject.SetActive(false);
         }
 
@@ -306,6 +372,18 @@ namespace Game.UI
         public void ResetForLevel(int levelNumber, float maxPossibleScore)
         {
             levelLabel.SetText("Level {0}", levelNumber);
+            ResetCommon(maxPossibleScore);
+        }
+
+        /// <summary>For levels that are not numbered (the daily level): the title is shown as it is.</summary>
+        public void ResetForLevel(string title, float maxPossibleScore)
+        {
+            levelLabel.SetText(title);
+            ResetCommon(maxPossibleScore);
+        }
+
+        private void ResetCommon(float maxPossibleScore)
+        {
             maxScore = Mathf.Max(1f, maxPossibleScore);
             scoreShown = 0f;
             scoreTarget = 0;
@@ -380,8 +458,11 @@ namespace Game.UI
             comboLabel.SetText("Combo x{0}", combo);
             var heat = Mathf.Clamp01((combo - 2) / 8f);
             var color = Color.Lerp(Palette.Orange, Palette.Red, heat);
-            comboBody.color = color;
-            comboEdge.color = Palette.Darken(color, 0.3f);
+            if (comboBody != null)
+            {
+                comboBody.color = color;
+                comboEdge.color = Palette.Darken(color, 0.3f);
+            }
             Tween.Stop(this, ref comboPunch);
             var from = previous <= 0 ? 0.3f : 1.0f;
             var peak = Mathf.Min(1.5f, 1.22f + combo * 0.02f);

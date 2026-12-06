@@ -17,6 +17,7 @@ namespace Game.UI
         private static Sprite softCircle;
         private static Sprite star;
         private static Sprite vignette;
+        private static Sprite capsule;
         private static Sprite confetti;
         private static Sprite pause;
         private static Sprite soundOn;
@@ -47,6 +48,12 @@ namespace Game.UI
         public static Sprite SoftCircle => softCircle != null ? softCircle : softCircle = BuildCircle(true);
         public static Sprite Star => star != null ? star : star = BuildStar();
         public static Sprite Vignette => vignette != null ? vignette : vignette = BuildVignette();
+
+        /// <summary>
+        /// A plain white capsule (round ends of half the height), 9-sliced so that only the middle stretches. Used with
+        /// <see cref="UiKit.SlicedArt"/> it gives a bar back that fits a capsule-shaped frame exactly, whatever its height.
+        /// </summary>
+        public static Sprite Capsule => capsule != null ? capsule : capsule = BuildCapsule();
         public static Sprite Confetti => confetti != null ? confetti : confetti = BuildConfetti();
         public static Sprite Pause => pause != null ? pause : pause = UiArt.Get("icon_pause") ?? BuildPause();
         public static Sprite SoundOn => soundOn != null ? soundOn : soundOn = UiArt.Get("icon_sound_on") ?? BuildSpeaker(true);
@@ -159,6 +166,32 @@ namespace Game.UI
             return shape.Bake();
         }
 
+        // How far the combo glow reaches in from the screen edge (0.14 = about 7% of the screen width). Only a thin rim.
+        private const float EdgeThickness = 0.14f;
+
+        private static Sprite BuildCapsule()
+        {
+            const int h = 64;
+            const int w = 192;
+            const float r = h * 0.5f;
+            var pixels = new Color32[w * h];
+            for (var y = 0; y < h; y++)
+            {
+                for (var x = 0; x < w; x++)
+                {
+                    var px = x + 0.5f;
+                    var nearest = Mathf.Clamp(px, r, w - r);
+                    var d = Vector2.Distance(new Vector2(px, y + 0.5f), new Vector2(nearest, r));
+                    var a = Mathf.Clamp01(r - d + 0.5f);
+                    pixels[y * w + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+                }
+            }
+
+            var texture = SpriteFactory.MakeTexture(w, h, pixels);
+            var border = new Vector4(r, r - 1f, r, r - 1f);
+            return Sprite.Create(texture, new Rect(0f, 0f, w, h), new Vector2(0.5f, 0.5f), 100f, 0u, SpriteMeshType.FullRect, border);
+        }
+
         private static Sprite BuildVignette()
         {
             var w = 64;
@@ -168,10 +201,12 @@ namespace Game.UI
             {
                 for (var x = 0; x < w; x++)
                 {
+                    // Distance from the nearest screen edge, in units of half the screen width, so the glow is the same
+                    // thickness on all four sides (the sprite is stretched over a screen about 2.1 times taller than wide).
                     var dx = 1f - Mathf.Abs((x + 0.5f) / w * 2f - 1f);
                     var dy = 1f - Mathf.Abs((y + 0.5f) / h * 2f - 1f);
-                    var m = Mathf.Min(dx * 1.6f, dy);
-                    var a = 1f - Mathf.SmoothStep(0f, 0.3f, m);
+                    var m = Mathf.Min(dx, dy * 2.1f);
+                    var a = 1f - Mathf.SmoothStep(0f, EdgeThickness, m);
                     a = a * a;
                     pixels[y * w + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
                 }

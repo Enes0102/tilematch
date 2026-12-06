@@ -157,6 +157,25 @@ namespace Game.Tests
             Assert.AreEqual(1, type);
         }
 
+        private static void RunWand(GameController controller, int type)
+        {
+            // What the game does when the wand is used: keep taking tiles of the type until the match is made.
+            var guard = 0;
+            while (controller.State == GameState.Playing && guard++ < 10)
+            {
+                var tile = controller.FindMagicTile(type);
+                if (tile == null || !controller.TryPick(tile, true))
+                {
+                    break;
+                }
+
+                if (controller.Tray.CountOfType(type) == 0)
+                {
+                    break;
+                }
+            }
+        }
+
         [Test]
         public void MagicCompletesAMatch()
         {
@@ -164,19 +183,13 @@ namespace Game.Tests
             Assert.IsTrue(controller.TryFindMagicType(out var type));
             var matches = 0;
             controller.MatchMade += m => matches++;
-            while (controller.Tray.CountOfType(type) > 0 || matches == 0)
-            {
-                var tile = controller.FindOpenTile(type);
-                Assert.IsNotNull(tile);
-                controller.TryPick(tile);
-            }
-
+            RunWand(controller, type);
             Assert.AreEqual(1, matches);
             Assert.AreEqual(0, controller.Tray.Count);
         }
 
         [Test]
-        public void MagicUnavailableWhenNoTypeIsReachable()
+        public void MagicUnavailableWhenNoTypeHasThreeTilesLeft()
         {
             var placements = new List<TilePlacement>();
             for (var i = 0; i < 3; i++)
@@ -187,6 +200,140 @@ namespace Game.Tests
 
             var controller = Create(placements);
             Assert.IsFalse(controller.TryFindMagicType(out _));
+        }
+
+        [Test]
+        public void MagicTakesTilesBuriedUnderOthers()
+        {
+            // Three type-0 tiles each lie under a type-1 tile: no type-0 tile can be picked by hand, but the wand takes them.
+            var placements = new List<TilePlacement>();
+            for (var i = 0; i < 3; i++)
+            {
+                placements.Add(new TilePlacement(new Vector2Int(i * 2, 0), 0, 0));
+                placements.Add(new TilePlacement(new Vector2Int(i * 2, 0), 1, 1));
+            }
+
+            var controller = Create(placements);
+            Assert.IsTrue(controller.Board.Tiles[0].IsBlocked);
+            Assert.IsFalse(controller.TryPick(controller.Board.Tiles[0]), "an ordinary tap cannot take a buried tile");
+            Assert.IsTrue(controller.TryFindMagicType(out var type));
+            Assert.AreEqual(0, type);
+
+            var matches = 0;
+            controller.MatchMade += m => matches++;
+            RunWand(controller, type);
+            Assert.AreEqual(1, matches);
+            Assert.AreEqual(0, controller.Tray.Count);
+            for (var i = 0; i < 6; i += 2)
+            {
+                Assert.IsTrue(controller.Board.Tiles[i].IsRemoved, "type-0 tile " + i);
+                Assert.IsFalse(controller.Board.Tiles[i + 1].IsRemoved);
+            }
+        }
+
+        [Test]
+        public void MagicPrefersFreeTilesOverBuriedOnes()
+        {
+            // Three free type-0 tiles and a fourth under a type-1 tile: the wand takes the free ones.
+            var placements = new List<TilePlacement>
+            {
+                new TilePlacement(new Vector2Int(0, 0), 0, 0),
+                new TilePlacement(new Vector2Int(0, 0), 1, 1),
+                new TilePlacement(new Vector2Int(2, 0), 0, 0),
+                new TilePlacement(new Vector2Int(4, 0), 0, 0),
+                new TilePlacement(new Vector2Int(6, 0), 0, 0)
+            };
+            var controller = Create(placements);
+            var tile = controller.FindMagicTile(0);
+            Assert.IsFalse(tile.IsBlocked);
+        }
+
+        [Test]
+        public void MagicTakesFrozenIceTiles()
+        {
+            var placements = new List<TilePlacement>
+            {
+                new TilePlacement(new Vector2Int(0, 0), 0, 0, TileKind.Ice),
+                new TilePlacement(new Vector2Int(2, 0), 0, 1),
+                new TilePlacement(new Vector2Int(10, 0), 0, 0),
+                new TilePlacement(new Vector2Int(12, 0), 0, 0)
+            };
+            var controller = Create(placements);
+            Assert.IsTrue(controller.Board.Tiles[0].IsFrozen);
+            Assert.IsTrue(controller.TryFindMagicType(out var type));
+            Assert.AreEqual(0, type);
+            RunWand(controller, type);
+            Assert.IsTrue(controller.Board.Tiles[0].IsRemoved);
+            Assert.AreEqual(0, controller.Tray.Count);
+        }
+
+        [Test]
+        public void MagicIsUnavailableWhenTheMatchWouldNotFitTheTray()
+        {
+            // Five different tiles in the tray, a fresh type needs three more slots: it cannot fit.
+            var controller = Create(Row(5, 6, 7, 8, 9, 0, 0, 0));
+            for (var i = 0; i < 5; i++)
+            {
+                controller.TryPick(controller.Board.Tiles[i]);
+            }
+
+            Assert.AreEqual(5, controller.Tray.Count);
+            Assert.IsFalse(controller.TryFindMagicType(out _));
+        }
+
+        [Test]
+        public void MagicFitsWhenTheTrayHasRoomForTheWholeMatch()
+        {
+            var controller = Create(Row(5, 6, 7, 8, 0, 0, 0));
+            for (var i = 0; i < 4; i++)
+            {
+                controller.TryPick(controller.Board.Tiles[i]);
+            }
+
+            Assert.AreEqual(4, controller.Tray.Count);
+            Assert.IsTrue(controller.TryFindMagicType(out var type));
+            Assert.AreEqual(0, type);
+            RunWand(controller, type);
+            Assert.AreEqual(4, controller.Tray.Count);
+            Assert.AreEqual(GameState.Playing, controller.State);
+        }
+
+        [Test]
+        public void MagicOnTheLastTilesWinsTheLevel()
+        {
+            var controller = Create(Row(2, 2, 2));
+            Assert.IsTrue(controller.TryFindMagicType(out var type));
+            var won = false;
+            controller.LevelWon += () => won = true;
+            RunWand(controller, type);
+            Assert.IsTrue(won);
+            Assert.AreEqual(GameState.Won, controller.State);
+        }
+
+        [Test]
+        public void UndoAfterTheWandStillRestoresAnEarlierTile()
+        {
+            // The wand pulls a buried tile with two free ones and the match clears them; the tile picked by hand before
+            // is still in the tray, so undo brings that one back.
+            var placements = new List<TilePlacement>
+            {
+                new TilePlacement(new Vector2Int(0, 0), 0, 0),
+                new TilePlacement(new Vector2Int(0, 0), 1, 1),
+                new TilePlacement(new Vector2Int(2, 0), 0, 0),
+                new TilePlacement(new Vector2Int(4, 0), 0, 0),
+                new TilePlacement(new Vector2Int(6, 0), 0, 2)
+            };
+            var controller = Create(placements);
+            controller.TryPick(controller.Board.Tiles[4]);
+            Assert.IsTrue(controller.Board.Tiles[0].IsBlocked);
+            Assert.IsTrue(controller.TryFindMagicType(out var type));
+            Assert.AreEqual(0, type);
+            RunWand(controller, type);
+            Assert.IsTrue(controller.Board.Tiles[0].IsRemoved);
+            Assert.IsTrue(controller.CanUndo);
+            var restored = controller.TryUndo();
+            Assert.AreSame(controller.Board.Tiles[4], restored);
+            Assert.IsFalse(restored.IsRemoved);
         }
 
         [Test]

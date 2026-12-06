@@ -14,6 +14,8 @@ namespace Game.Audio
     public sealed class AudioManager : MonoBehaviour
     {
         private const string MuteKey = "sound_muted";
+        private const string MusicMuteKey = "music_muted";
+        private const string SoundMuteKey = "sfx_muted";
         private const int PoolSize = 10;
 
         // Background music sits well under the sound effects so taps and matches stay clear.
@@ -29,7 +31,8 @@ namespace Game.Audio
         private float masterVolume = 1f;
         private float pitchVariation = 0.04f;
         private int next;
-        private bool muted;
+        private bool musicMuted;
+        private bool soundMuted;
         private AudioSource musicSource;
         private MusicId wantedMusic;
         private MusicId playingMusic;
@@ -40,7 +43,12 @@ namespace Game.Audio
 
         public static event Action<bool> MuteChanged;
 
-        public static bool Muted => instance != null && instance.muted;
+        /// <summary>True when both the music and the sound effects are off (what the quick sound buttons show).</summary>
+        public static bool Muted => instance != null && instance.musicMuted && instance.soundMuted;
+
+        public static bool MusicMuted => instance != null && instance.musicMuted;
+
+        public static bool SoundMuted => instance != null && instance.soundMuted;
 
         public static AudioManager Create(Transform parent, SoundBank soundBank, float volume, float variation)
         {
@@ -73,7 +81,19 @@ namespace Game.Audio
             manager.musicSource.loop = true;
             manager.musicSource.volume = 0f;
 
-            manager.muted = PlayerPrefs.GetInt(MuteKey, 0) == 1;
+            if (PlayerPrefs.HasKey(MusicMuteKey) || PlayerPrefs.HasKey(SoundMuteKey))
+            {
+                manager.musicMuted = PlayerPrefs.GetInt(MusicMuteKey, 0) == 1;
+                manager.soundMuted = PlayerPrefs.GetInt(SoundMuteKey, 0) == 1;
+            }
+            else
+            {
+                // The old single switch turned both off.
+                var legacy = PlayerPrefs.GetInt(MuteKey, 0) == 1;
+                manager.musicMuted = legacy;
+                manager.soundMuted = legacy;
+            }
+
             instance = manager;
             return manager;
         }
@@ -140,24 +160,54 @@ namespace Game.Audio
             }
             else
             {
-                var target = muted || playingMusic == MusicId.None ? 0f : 1f;
+                var target = musicMuted || playingMusic == MusicId.None ? 0f : 1f;
                 musicLevel = Mathf.MoveTowards(musicLevel, target, dt / (target > musicLevel ? MusicFadeIn : MusicFadeOut));
             }
 
             musicSource.volume = musicLevel * duck * MusicVolume * masterVolume;
         }
 
+        /// <summary>Turns the music and the sound effects on or off together (the quick sound buttons).</summary>
         public static void SetMuted(bool value)
         {
-            if (instance == null || instance.muted == value)
+            if (instance == null || (instance.musicMuted == value && instance.soundMuted == value))
             {
                 return;
             }
 
-            instance.muted = value;
-            PlayerPrefs.SetInt(MuteKey, value ? 1 : 0);
+            instance.musicMuted = value;
+            instance.soundMuted = value;
+            instance.SaveMute();
+        }
+
+        public static void SetMusicMuted(bool value)
+        {
+            if (instance == null || instance.musicMuted == value)
+            {
+                return;
+            }
+
+            instance.musicMuted = value;
+            instance.SaveMute();
+        }
+
+        public static void SetSoundMuted(bool value)
+        {
+            if (instance == null || instance.soundMuted == value)
+            {
+                return;
+            }
+
+            instance.soundMuted = value;
+            instance.SaveMute();
+        }
+
+        private void SaveMute()
+        {
+            PlayerPrefs.SetInt(MusicMuteKey, musicMuted ? 1 : 0);
+            PlayerPrefs.SetInt(SoundMuteKey, soundMuted ? 1 : 0);
             PlayerPrefs.Save();
-            MuteChanged?.Invoke(value);
+            MuteChanged?.Invoke(musicMuted && soundMuted);
         }
 
         public static void Play(SoundId id, float volume = 1f, float pitch = 1f, bool vary = true)
@@ -170,7 +220,7 @@ namespace Game.Audio
 
         private void PlayInternal(SoundId id, float volume, float pitch, bool vary)
         {
-            if (muted || bank == null)
+            if (soundMuted || bank == null)
             {
                 return;
             }

@@ -16,7 +16,7 @@ namespace Game.UI
         // x, y (reference units from the parent centre), size, resting tilt in degrees.
         public static readonly Vector4[] MenuSpots =
         {
-            new Vector4(-330f, 930f, 170f, -14f), new Vector4(70f, 1010f, 140f, 9f), new Vector4(360f, 880f, 180f, 15f),
+            new Vector4(-450f, 820f, 150f, -14f), new Vector4(455f, 790f, 150f, 15f),
             new Vector4(-455f, 380f, 150f, 12f), new Vector4(455f, 330f, 160f, -11f),
             new Vector4(-460f, -180f, 170f, -10f), new Vector4(465f, -330f, 150f, 13f),
             new Vector4(-300f, -820f, 190f, 11f), new Vector4(40f, -930f, 150f, -8f), new Vector4(340f, -790f, 175f, -13f)

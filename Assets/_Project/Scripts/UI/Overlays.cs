@@ -162,6 +162,12 @@ namespace Game.UI
         private readonly RectTransform[] starRects = new RectTransform[3];
         private TextMeshProUGUI scoreLabel;
         private TextMeshProUGUI rewardLabel;
+        private TextMeshProUGUI coinsLabel;
+        private TextMeshProUGUI streakLabel;
+        private RectTransform streakFlame;
+        private RectTransform coinIcon;
+        private IconBesideText coinRow;
+        private IconBesideText streakRow;
         private TextMeshProUGUI ribbonLabel;
         private PressButton nextButton;
         private bool pulsing;
@@ -170,15 +176,15 @@ namespace Game.UI
 
         public static WinView Create(RectTransform parent)
         {
-            var view = CreateRoot<WinView>(parent, "WinOverlay", new Vector2(840f, 1060f), 0.55f);
+            var view = CreateRoot<WinView>(parent, "WinOverlay", new Vector2(840f, 1200f), 0.55f);
             var panel = view.Panel;
             var ribbon = UiKit.Ribbon(panel, "Ribbon", new Vector2(760f, 168f), Palette.Orange, "Level Complete!", 84f);
-            ribbon.anchoredPosition = new Vector2(0f, 560f);
+            ribbon.anchoredPosition = new Vector2(0f, 630f);
             view.ribbonLabel = ribbon.Find("Label").GetComponent<TextMeshProUGUI>();
 
             var sizes = new[] { 210f, 270f, 210f };
             var xs = new[] { -240f, 0f, 240f };
-            var ys = new[] { 165f, 220f, 165f };
+            var ys = new[] { 235f, 290f, 235f };
             for (var i = 0; i < 3; i++)
             {
                 var star = UiKit.Rect("Star" + i, panel);
@@ -191,23 +197,44 @@ namespace Game.UI
             }
 
             var caption = UiKit.Label(panel, "Caption", "SCORE", 52f, Palette.Forest, Palette.Forest, 0f, false);
-            UiKit.Place(caption.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(600f, 70f), new Vector2(0f, -15f));
+            UiKit.Place(caption.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(600f, 70f), new Vector2(0f, 55f));
             view.scoreLabel = UiKit.Label(panel, "Score", "0", 140f, Palette.Orange, Palette.ForestDark, 0.3f);
-            UiKit.Place(view.scoreLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(700f, 170f), new Vector2(0f, -110f));
+            UiKit.Place(view.scoreLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(700f, 170f), new Vector2(0f, -40f));
 
             view.rewardLabel = UiKit.Label(panel, "Reward", string.Empty, 50f, Palette.Forest, Palette.Forest, 0f, false);
-            UiKit.Place(view.rewardLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(760f, 80f), new Vector2(0f, -250f));
+            UiKit.Place(view.rewardLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(760f, 80f), new Vector2(0f, -170f));
 
-            view.nextButton = UiKit.Button(panel, "Next", new Vector2(580f, 160f), Palette.Orange, "Next", 84f, UiSprites.Play);
-            UiKit.Place(view.nextButton.Root, new Vector2(0.5f, 0.5f), new Vector2(580f, 160f), new Vector2(0f, -395f));
+            // The coins won, with a coin beside the number.
+            view.coinsLabel = UiKit.Label(panel, "Coins", string.Empty, 62f, Palette.Orange, Palette.ForestDark, 0.24f, true, true);
+            // The coin and the number are placed as one group in Show, centred whatever the number is.
+            UiKit.Place(view.coinsLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(300f, 84f), new Vector2(125f, -250f));
+            view.coinIcon = GameIcons.Coin(panel, "CoinIcon", 76f);
+            UiKit.Place(view.coinIcon, new Vector2(0.5f, 0.5f), new Vector2(76f, 76f), new Vector2(-70f, -250f));
+            view.coinRow = AddRow(view.coinsLabel, view.coinIcon, 76f, -250f, 84f, 0f);
+
+            // The daily streak, with a flame beside it.
+            view.streakLabel = UiKit.Label(panel, "Streak", string.Empty, 50f, Palette.Forest, Palette.Forest, 0f, false);
+            UiKit.Place(view.streakLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(560f, 70f), new Vector2(40f, -330f));
+            view.streakFlame = GameIcons.FlameIcon(panel, "StreakFlame", 78f);
+            UiKit.Place(view.streakFlame, new Vector2(0.5f, 0.5f), new Vector2(78f, 78f), new Vector2(-310f, -326f));
+            view.streakRow = AddRow(view.streakLabel, view.streakFlame, 78f, -330f, 70f, 4f);
+
+            view.nextButton = UiKit.Button(panel, "Next", new Vector2(580f, 160f), Palette.Orange, "Next", 84f, UiSprites.Play, centreText: true);
+            UiKit.Place(view.nextButton.Root, new Vector2(0.5f, 0.5f), new Vector2(580f, 160f), new Vector2(0f, -475f));
             view.nextButton.Clicked += () => view.NextClicked?.Invoke();
             return view;
         }
 
-        public void Show(int score, int stars, string reward, bool hard = false)
+        public void Show(int score, int stars, string reward, bool hard = false, int coins = 0, string streakText = null, string title = null)
         {
-            ribbonLabel.SetText(hard ? "Hard Level Clear!" : "Level Complete!");
+            ribbonLabel.SetText(title ?? (hard ? "Hard Level Clear!" : "Level Complete!"));
             rewardLabel.SetText(reward ?? string.Empty);
+            var coinText = coins > 0 ? "+" + coins : string.Empty;
+            coinsLabel.SetText(coinText);
+            coinIcon.gameObject.SetActive(coins > 0);
+            streakLabel.SetText(streakText ?? string.Empty);
+            streakFlame.gameObject.SetActive(!string.IsNullOrEmpty(streakText));
+
             pulsing = false;
             scoreLabel.SetText("{0}", 0);
             nextButton.Root.localScale = Vector3.zero;
@@ -218,6 +245,10 @@ namespace Game.UI
             }
 
             Open();
+
+            // The panel is on screen now, so the lines can be measured and the icons put right beside them.
+            coinRow.Apply();
+            streakRow.Apply();
             Tween.Run(this, 1.1f, EaseType.OutCubic, k => scoreLabel.SetText("{0}", Mathf.RoundToInt(score * k)), null, true, 0.55f);
             for (var i = 0; i < stars; i++)
             {
@@ -240,6 +271,21 @@ namespace Game.UI
                 nextButton.Interactable = true;
                 pulsing = true;
             }, true, buttonDelay);
+        }
+
+        // An icon and a line of text side by side, the pair centred on the panel (see IconBesideText).
+        private static IconBesideText AddRow(TextMeshProUGUI label, RectTransform icon, float iconSize, float y, float labelHeight, float iconLift)
+        {
+            var row = label.gameObject.AddComponent<IconBesideText>();
+            row.Icon = icon;
+            row.Label = label;
+            row.IconSize = iconSize;
+            row.Gap = 14f;
+            row.IconLift = iconLift;
+            row.CentreGroup = true;
+            row.RowY = y;
+            row.LabelHeight = labelHeight;
+            return row;
         }
 
         private void Update()
@@ -274,7 +320,7 @@ namespace Game.UI
             view.scoreLabel = UiKit.Label(panel, "Score", "0", 120f, Palette.Orange, Palette.ForestDark, 0.3f);
             UiKit.Place(view.scoreLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(700f, 150f), new Vector2(0f, 50f));
 
-            view.retryButton = UiKit.Button(panel, "Retry", new Vector2(540f, 150f), Palette.MintDark, "Retry", 78f, UiSprites.Retry);
+            view.retryButton = UiKit.Button(panel, "Retry", new Vector2(540f, 150f), Palette.MintDark, "Retry", 78f, UiSprites.Retry, centreText: true);
             UiKit.Place(view.retryButton.Root, new Vector2(0.5f, 0.5f), new Vector2(540f, 150f), new Vector2(0f, -140f));
             view.retryButton.Clicked += () => view.RetryClicked?.Invoke();
 
@@ -317,19 +363,27 @@ namespace Game.UI
             UiKit.Stretch(holder);
             var banner = holder.gameObject.AddComponent<LevelBanner>();
 
-            banner.normalRibbon = UiKit.Ribbon(holder, "Ribbon", new Vector2(620f, 170f), Palette.Orange, "Level 1", 96f);
+            banner.normalRibbon = UiKit.Ribbon(holder, "Ribbon", new Vector2(620f, 170f), Palette.Blue, "Level 1", 96f);
             banner.normalLabel = banner.normalRibbon.Find("Label").GetComponent<TextMeshProUGUI>();
 
             banner.hardRibbon = UiKit.Ribbon(holder, "HardRibbon", new Vector2(800f, 290f), Palette.HardRed, string.Empty, 90f);
-            var hardTitle = UiKit.Label(banner.hardRibbon, "HardTitle", "HARD", 118f, Palette.Yellow, Palette.HardDark, 0.3f);
+            // Both lines and the two skulls follow the arch of the red band, like the text on every other ribbon.
+            var arch = banner.hardRibbon.GetComponent<RibbonArch>();
+            var curvature = arch != null ? arch.Curvature : 0f;
+            var hardTitle = UiKit.Label(banner.hardRibbon, "HardTitle", "HARD", 118f, Palette.Yellow, Palette.HardDark, 0.3f, true, true);
             UiKit.Place(hardTitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(560f, 130f), new Vector2(0f, 50f));
-            banner.hardLabel = UiKit.Label(banner.hardRibbon, "HardLevel", "Level 5", 84f, Palette.Bone, Palette.HardDark, 0.24f);
+            hardTitle.gameObject.AddComponent<CurvedText>().Curvature = curvature;
+            banner.hardLabel = UiKit.Label(banner.hardRibbon, "HardLevel", "Level 5", 84f, Palette.Bone, Palette.HardDark, 0.24f, true, true);
             UiKit.Place(banner.hardLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(560f, 100f), new Vector2(0f, -58f));
+            banner.hardLabel.gameObject.AddComponent<CurvedText>().Curvature = curvature;
             for (var i = 0; i < 2; i++)
             {
                 var sign = i == 0 ? -1f : 1f;
                 var skull = UiKit.SkullIcon(banner.hardRibbon, "Skull" + i, 140f, Palette.Bone, Palette.HardDark);
-                UiKit.Place(skull, new Vector2(0.5f, 0.5f), new Vector2(140f, 140f), new Vector2(sign * 320f, 6f));
+                var distance = sign * 320f;
+                var drop = arch != null ? arch.DropAt(distance) : 0f;
+                UiKit.Place(skull, new Vector2(0.5f, 0.5f), new Vector2(140f, 140f), new Vector2(distance, 6f - drop));
+                skull.localRotation = Quaternion.Euler(0f, 0f, arch != null ? arch.AngleAt(distance) : 0f);
             }
 
             foreach (var r in new[] { banner.normalRibbon, banner.hardRibbon })
@@ -345,16 +399,22 @@ namespace Game.UI
 
         public void Show(int level, bool hard = false)
         {
+            Show("Level " + level, hard);
+        }
+
+        /// <summary>Slides the banner in with any text ("Daily" for the daily level).</summary>
+        public void Show(string text, bool hard = false)
+        {
             normalRibbon.anchoredPosition = new Vector2(-1500f, 0f);
             hardRibbon.anchoredPosition = new Vector2(-1500f, 0f);
             ribbon = hard ? hardRibbon : normalRibbon;
             if (hard)
             {
-                hardLabel.SetText("Level " + level);
+                hardLabel.SetText(text);
             }
             else
             {
-                normalLabel.SetText("Level " + level);
+                normalLabel.SetText(text);
             }
 
             Tween.Stop(this, ref routine);

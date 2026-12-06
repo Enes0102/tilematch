@@ -19,14 +19,26 @@ namespace Game.UI
 
         public bool IsOpen { get; private set; }
 
-        protected static T CreateRoot<T>(RectTransform parent, string name) where T : FullScreenView
+        protected static T CreateRoot<T>(RectTransform parent, string name, string artName = "bg_menu", bool page = false) where T : FullScreenView
         {
             var rt = UiKit.Rect(name, parent);
             UiKit.Stretch(rt);
             var view = rt.gameObject.AddComponent<T>();
             view.group = rt.gameObject.AddComponent<CanvasGroup>();
 
-            var backgroundArt = UiArt.Get("bg_menu");
+            if (page)
+            {
+                // A plain crimson page (profile, settings): an opaque gradient, no decor.
+                var pageBack = UiKit.Img(rt, "Background", PageKit.Background, Color.white, 1f, false);
+                UiKit.Stretch(pageBack.rectTransform);
+                pageBack.raycastTarget = true;
+                view.DecorHolder = UiKit.Rect("Decor", rt);
+                UiKit.Stretch(view.DecorHolder);
+                rt.gameObject.SetActive(false);
+                return view;
+            }
+
+            var backgroundArt = UiArt.Get(artName) ?? UiArt.Get("bg_menu");
             if (backgroundArt != null)
             {
                 // The artist's picture is square: scale it to cover the screen and let the edges go off-screen.
@@ -113,77 +125,187 @@ namespace Game.UI
 
     public sealed class MainMenuView : FullScreenView
     {
-        private TextMeshProUGUI levelLabel;
-        private RectTransform hardSkullLeft;
-        private RectTransform hardSkullRight;
-        private TextMeshProUGUI starsLabel;
         private PressButton playButton;
-        private PressButton soundButton;
+        private PressButton levelsButton;
         private Image playGlow;
+        private AvatarView avatar;
         private bool pulsing;
+
+        private PressButton dailyButton;
+        private TextMeshProUGUI streakLabel;
+        private TextMeshProUGUI coinLabel;
+        private RectTransform streakFlameLit;
+        private RectTransform streakFlameDim;
+        private CanvasGroup notice;
+        private TextMeshProUGUI noticeLabel;
+        private Coroutine noticeRoutine;
 
         public event Action PlayClicked;
         public event Action LevelsClicked;
+        public event Action DailyClicked;
+        public event Action ProfileClicked;
+        public event Action SettingsClicked;
+        public event Action StreakClicked;
 
         public void SetDecor(Sprite baseSprite, IReadOnlyList<Sprite> faces)
         {
+            // The full-screen picture already fills the scene: no floating tiles on top of it.
+            if (UiArt.Get("bg_home") != null)
+            {
+                return;
+            }
+
             SetDecor(baseSprite, faces, FloatingCards.MenuSpots);
+        }
+
+        // A cream capsule with an icon that overhangs its left end (a coin, or a lit and a dimmed flame to switch between) and a number.
+        private TextMeshProUGUI BuildTopPill(RectTransform bar, string name, float x, out RectTransform flameLit, out RectTransform flameDim, bool coin, out PressButton button)
+        {
+            var root = UiKit.Rect(name, bar);
+            UiKit.Place(root, new Vector2(0.5f, 1f), new Vector2(280f, 96f), new Vector2(x, -112f));
+
+            // The streak capsule can be pressed (it opens the streak page); the coin capsule is only for show.
+            var visual = root;
+            button = null;
+            if (!coin)
+            {
+                var hit = root.gameObject.AddComponent<Image>();
+                hit.color = new Color(0f, 0f, 0f, 0f);
+                hit.raycastTarget = true;
+                button = root.gameObject.AddComponent<PressButton>();
+                visual = UiKit.Rect("Visual", root);
+                UiKit.Stretch(visual);
+                var group = visual.gameObject.AddComponent<CanvasGroup>();
+                group.blocksRaycasts = false;
+                var disabled = UiKit.Rect("Disabled", visual);
+                disabled.gameObject.SetActive(false);
+                button.Setup(root, visual, group, disabled.gameObject, null, null);
+            }
+
+            var shadow = UiKit.Img(visual, "Shadow", UiSprites.SoftShadow, new Color(0.05f, 0.1f, 0.2f, 0.3f));
+            UiKit.Stretch(shadow.rectTransform, -10, -22, -10, 4);
+            UiKit.SlicedArt(visual, "Rim", UiSprites.Capsule, 96f, Palette.Hex("D9A455"));
+            var plate = UiKit.SlicedArt(visual, "Plate", UiSprites.Capsule, 86f, Palette.Hex("FFF1D6"));
+            UiKit.Stretch(plate.rectTransform, 5, 5, 5, 7);
+
+            flameLit = null;
+            flameDim = null;
+            if (coin)
+            {
+                var icon = GameIcons.Coin(visual, "Coin", 112f);
+                UiKit.Place(icon, new Vector2(0.5f, 0.5f), new Vector2(112f, 112f), new Vector2(-108f, 2f));
+            }
+            else
+            {
+                flameLit = GameIcons.FlameIcon(visual, "FlameLit", 108f, true);
+                UiKit.Place(flameLit, new Vector2(0.5f, 0.5f), new Vector2(108f, 108f), new Vector2(-108f, 4f));
+                flameDim = GameIcons.FlameIcon(visual, "FlameDim", 108f, false);
+                UiKit.Place(flameDim, new Vector2(0.5f, 0.5f), new Vector2(108f, 108f), new Vector2(-108f, 4f));
+            }
+
+            var label = UiKit.Label(visual, "Value", "0", 62f, PageKit.Brown, PageKit.Brown, 0f, false, true);
+            UiKit.Place(label.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(160f, 90f), new Vector2(30f, 0f));
+            label.gameObject.AddComponent<CurvedText>();
+            return label;
+        }
+
+        /// <summary>The picture shown in the corner (the chosen fruit).</summary>
+        public void SetProfile(int avatarIndex)
+        {
+            avatar.Set(avatarIndex);
+        }
+
+        /// <summary>Shows the coins, the streak (the flame burns while today's win is in) and whether the daily level is still to play.</summary>
+        public void SetStatus(int coins, int streak, bool wonToday, bool dailyCleared)
+        {
+            coinLabel.SetText("{0}", coins);
+            streakLabel.SetText("{0}", streak);
+            streakFlameLit.gameObject.SetActive(streak > 0 && wonToday);
+            streakFlameDim.gameObject.SetActive(!(streak > 0 && wonToday));
+            // Once the day's level is won, the button is dimmed; pressing it says why instead of starting a level.
+            dailyButton.Interactable = !dailyCleared;
+        }
+
+        /// <summary>A short message in the middle of the screen that fades away by itself.</summary>
+        public void ShowNotice(string text)
+        {
+            noticeLabel.SetText(text);
+            notice.gameObject.SetActive(true);
+            Tween.Stop(this, ref noticeRoutine);
+            noticeRoutine = Tween.Run(this, 2.6f, EaseType.Linear, k =>
+            {
+                notice.alpha = Mathf.Clamp01(Mathf.Min(k * 14f, (1f - k) * 6f));
+            }, () => notice.gameObject.SetActive(false), true);
+        }
+
+        /// <summary>Freezes the light on both menu buttons at a point of its run (a negative value releases it). For screenshots.</summary>
+        public void ForceSweep(float progress)
+        {
+            playButton.ForceSweep(progress);
+            levelsButton.ForceSweep(progress);
         }
 
         public static MainMenuView Create(RectTransform parent)
         {
-            var view = CreateRoot<MainMenuView>(parent, "MainMenu");
+            var view = CreateRoot<MainMenuView>(parent, "MainMenu", "bg_home");
             var root = (RectTransform)view.transform;
 
-            UiKit.Place(UiKit.Ribbon(root, "Title", new Vector2(860f, 230f), Palette.Orange, "Tile Match", 128f), new Vector2(0.5f, 0.5f), new Vector2(860f, 230f), new Vector2(0f, 640f));
-
-            view.levelLabel = UiKit.Label(root, "Level", "Level 1", 76f, Palette.Forest, Palette.Forest, 0f, false);
-            UiKit.Place(view.levelLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(800f, 100f), new Vector2(0f, 250f));
-            view.hardSkullLeft = UiKit.SkullIcon(root, "SkullLeft", 96f, Palette.Bone, Palette.HardDark);
-            UiKit.Place(view.hardSkullLeft, new Vector2(0.5f, 0.5f), new Vector2(96f, 96f), new Vector2(-320f, 250f));
-            view.hardSkullRight = UiKit.SkullIcon(root, "SkullRight", 96f, Palette.Bone, Palette.HardDark);
-            UiKit.Place(view.hardSkullRight, new Vector2(0.5f, 0.5f), new Vector2(96f, 96f), new Vector2(320f, 250f));
-            view.starsLabel = UiKit.Label(root, "Stars", "0 / 90 stars", 52f, Palette.Forest, Palette.Forest, 0f, false);
-            UiKit.Place(view.starsLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(800f, 70f), new Vector2(0f, 160f));
-
+            // The picture fills the screen; only the three buttons sit in the lower part, under the scene.
             // A warm halo behind the main button draws the eye to it.
-            view.playGlow = UiKit.Img(root, "PlayGlow", UiSprites.SoftCircle, new Color(1f, 0.72f, 0.2f, 0.55f), 1f, false);
-            UiKit.Place(view.playGlow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(1000f, 480f), new Vector2(0f, -40f));
+            view.playGlow = UiKit.Img(root, "PlayGlow", UiSprites.SoftCircle, new Color(0.75f, 1f, 0.45f, 0.55f), 1f, false);
+            UiKit.Place(view.playGlow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(1000f, 480f), new Vector2(0f, -470f));
 
-            view.playButton = UiKit.Button(root, "Play", new Vector2(700f, 190f), Palette.Orange, "Play", 100f, UiSprites.Play);
-            UiKit.Place(view.playButton.Root, new Vector2(0.5f, 0.5f), new Vector2(700f, 190f), new Vector2(0f, -40f));
+            view.playButton = UiKit.Button(root, "Play", new Vector2(700f, 190f), Palette.MintDark, "Play", 104f, UiSprites.Play, false, true);
+            UiKit.Place(view.playButton.Root, new Vector2(0.5f, 0.5f), new Vector2(700f, 190f), new Vector2(0f, -470f));
             view.playButton.Clicked += () => view.PlayClicked?.Invoke();
+            view.playButton.EnableSweep();
+            UiKit.GoldOutline(view.playButton);
 
-            var levels = UiKit.Button(root, "Levels", new Vector2(700f, 160f), Palette.MintDark, "Levels", 84f);
-            UiKit.Place(levels.Root, new Vector2(0.5f, 0.5f), new Vector2(700f, 160f), new Vector2(0f, -290f));
+            // Under Play, side by side: a warm orange Levels button and a blue Daily button (one extra hard level every day).
+            var levels = UiKit.Button(root, "Levels", new Vector2(340f, 170f), Palette.Orange, "Levels", 66f, null, false, true);
+            UiKit.Place(levels.Root, new Vector2(0.5f, 0.5f), new Vector2(340f, 170f), new Vector2(-180f, -700f));
+            levels.EnableSweep(4.1f);
+            UiKit.GoldOutline(levels);
+            view.levelsButton = levels;
             levels.Clicked += () => view.LevelsClicked?.Invoke();
 
-            view.soundButton = UiKit.Button(root, "Sound", new Vector2(150f, 150f), Palette.Blue, null, 0f, AudioManager.Muted ? UiSprites.SoundOff : UiSprites.SoundOn, true);
-            UiKit.Place(view.soundButton.Root, new Vector2(0.5f, 0.5f), new Vector2(150f, 150f), new Vector2(0f, -540f));
-            view.soundButton.Clicked += () => AudioManager.SetMuted(!AudioManager.Muted);
-            AudioManager.MuteChanged += view.OnMuteChanged;
+            view.dailyButton = UiKit.Button(root, "Daily", new Vector2(340f, 170f), Palette.Blue, "Daily", 66f, GameIcons.Calendar, false, true);
+            UiKit.Place(view.dailyButton.Root, new Vector2(0.5f, 0.5f), new Vector2(340f, 170f), new Vector2(180f, -700f));
+            view.dailyButton.Clicked += () => view.DailyClicked?.Invoke();
+            view.dailyButton.Rejected += () => view.ShowNotice("You already won today's Daily!\nCome back tomorrow.");
+            view.dailyButton.EnableSweep(3.7f);
+            UiKit.GoldOutline(view.dailyButton);
+            // The calendar sits beside the word; both move a little to the right so the picture stays inside the button.
+            view.dailyButton.Label.rectTransform.anchoredPosition += new Vector2(34f, 0f);
+
+            // The message for a button that cannot be pressed today.
+            var noticeCard = PageKit.Card(root, "Notice", new Vector2(0.5f, 0.5f), new Vector2(900f, 250f), new Vector2(0f, -190f));
+            view.notice = noticeCard.gameObject.AddComponent<CanvasGroup>();
+            view.notice.blocksRaycasts = false;
+            view.noticeLabel = UiKit.Label(noticeCard, "Text", string.Empty, 46f, PageKit.Brown, PageKit.Brown, 0f, false, true);
+            UiKit.Stretch(view.noticeLabel.rectTransform);
+            noticeCard.gameObject.SetActive(false);
+
+            // The top bar (below any notch): the profile picture, the coins, the streak and the settings gear.
+            var bar = UiKit.Rect("TopBar", root);
+            UiKit.Stretch(bar);
+            bar.gameObject.AddComponent<SafeAreaFitter>();
+
+            var avatarButton = AvatarKit.BuildButton(bar, "Profile", 180f, new Vector2(0f, 1f), new Vector2(106f, -112f), out view.avatar);
+            avatarButton.Clicked += () => view.ProfileClicked?.Invoke();
+
+            view.coinLabel = view.BuildTopPill(bar, "CoinPill", -150f, out _, out _, true, out _);
+            view.streakLabel = view.BuildTopPill(bar, "StreakPill", 150f, out view.streakFlameLit, out view.streakFlameDim, false, out var streakButton);
+            streakButton.Clicked += () => view.StreakClicked?.Invoke();
+
+            var gear = PageKit.RoundIconButton(bar, "Settings", new Vector2(1f, 1f), new Vector2(-92f, -112f), 118f, PageKit.GearIcon);
+            gear.Clicked += () => view.SettingsClicked?.Invoke();
             return view;
-        }
-
-        private void OnDestroy()
-        {
-            AudioManager.MuteChanged -= OnMuteChanged;
-        }
-
-        private void OnMuteChanged(bool muted)
-        {
-            soundButton.Icon.sprite = muted ? UiSprites.SoundOff : UiSprites.SoundOn;
         }
 
         public void Show(int levelNumber, int totalStars, int maxStars)
         {
-            var hard = LevelPresets.IsHard(levelNumber - 1);
-            levelLabel.SetText("Level " + levelNumber);
-            levelLabel.color = hard ? Palette.HardRed : Palette.Forest;
-            hardSkullLeft.gameObject.SetActive(hard);
-            hardSkullRight.gameObject.SetActive(hard);
-            starsLabel.SetText(totalStars + " / " + maxStars + " stars");
-            soundButton.Icon.sprite = AudioManager.Muted ? UiSprites.SoundOff : UiSprites.SoundOn;
+            // The menu shows no title, level or star count any more (they are on the profile page and the Play button).
             pulsing = true;
             Open();
         }

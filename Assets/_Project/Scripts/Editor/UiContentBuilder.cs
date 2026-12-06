@@ -12,6 +12,10 @@ namespace Game.Editor
         private const string FontSourcePath = "Assets/_Project/Fonts/LilitaOne-Regular.ttf";
         private const string FontAssetPath = "Assets/_Project/Fonts/LilitaOne SDF.asset";
         private const string MaterialPath = "Assets/_Project/Fonts/LilitaOne UI Text.mat";
+        // The bolder font for titles, ribbons and the main menu buttons.
+        private const string TitleFontSourcePath = "Assets/_Project/Fonts/LuckiestGuy-Regular.ttf";
+        private const string TitleFontAssetPath = "Assets/_Project/Fonts/LuckiestGuy SDF.asset";
+        private const string TitleMaterialPath = "Assets/_Project/Fonts/LuckiestGuy UI Text.mat";
         private const string ConfigPath = "Assets/_Project/Levels/GameConfig.asset";
         private const string EssentialsFolder = "Assets/TextMesh Pro";
         private const string EssentialsPackage = "Packages/com.unity.ugui/Package Resources/TMP Essential Resources.unitypackage";
@@ -64,30 +68,43 @@ namespace Game.Editor
             }
 
             AudioSynth.Generate();
-            var fontAsset = EnsureFontAsset();
+            var fontAsset = EnsureFontAsset(FontSourcePath, FontAssetPath, "LilitaOne SDF");
             if (fontAsset == null)
             {
                 return false;
             }
 
-            var material = EnsureTextMaterial(fontAsset);
-            TuneConfig(fontAsset, material);
+            var material = EnsureTextMaterial(fontAsset, MaterialPath);
+
+            // The title font is optional: without its file the game keeps using the normal font everywhere.
+            TMP_FontAsset titleAsset = null;
+            Material titleMaterial = null;
+            if (File.Exists(Path.GetFullPath(TitleFontSourcePath)))
+            {
+                titleAsset = EnsureFontAsset(TitleFontSourcePath, TitleFontAssetPath, "LuckiestGuy SDF");
+                if (titleAsset != null)
+                {
+                    titleMaterial = EnsureTextMaterial(titleAsset, TitleMaterialPath);
+                }
+            }
+
+            TuneConfig(fontAsset, material, titleAsset, titleMaterial);
             AssetDatabase.SaveAssets();
             return true;
         }
 
-        private static TMP_FontAsset EnsureFontAsset()
+        private static TMP_FontAsset EnsureFontAsset(string sourcePath, string assetPath, string assetName)
         {
-            var existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAssetPath);
+            var existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(assetPath);
             if (existing != null)
             {
                 return existing;
             }
 
-            var font = AssetDatabase.LoadAssetAtPath<Font>(FontSourcePath);
+            var font = AssetDatabase.LoadAssetAtPath<Font>(sourcePath);
             if (font == null)
             {
-                Debug.LogError("UiContent: font bulunamadi: " + FontSourcePath);
+                Debug.LogError("UiContent: font bulunamadi: " + sourcePath);
                 return null;
             }
 
@@ -98,13 +115,13 @@ namespace Game.Editor
                 return null;
             }
 
-            asset.name = "LilitaOne SDF";
-            AssetDatabase.CreateAsset(asset, FontAssetPath);
-            asset.material.name = "LilitaOne SDF Material";
+            asset.name = assetName;
+            AssetDatabase.CreateAsset(asset, assetPath);
+            asset.material.name = assetName + " Material";
             AssetDatabase.AddObjectToAsset(asset.material, asset);
             for (var i = 0; i < asset.atlasTextures.Length; i++)
             {
-                asset.atlasTextures[i].name = "LilitaOne SDF Atlas " + i;
+                asset.atlasTextures[i].name = assetName + " Atlas " + i;
                 AssetDatabase.AddObjectToAsset(asset.atlasTextures[i], asset);
             }
 
@@ -120,13 +137,13 @@ namespace Game.Editor
             return asset;
         }
 
-        private static Material EnsureTextMaterial(TMP_FontAsset fontAsset)
+        private static Material EnsureTextMaterial(TMP_FontAsset fontAsset, string materialPath)
         {
-            var material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
+            var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
             if (material == null)
             {
                 material = new Material(fontAsset.material);
-                AssetDatabase.CreateAsset(material, MaterialPath);
+                AssetDatabase.CreateAsset(material, materialPath);
             }
 
             material.shader = fontAsset.material.shader;
@@ -143,7 +160,7 @@ namespace Game.Editor
             return material;
         }
 
-        private static void TuneConfig(TMP_FontAsset fontAsset, Material material)
+        private static void TuneConfig(TMP_FontAsset fontAsset, Material material, TMP_FontAsset titleAsset, Material titleMaterial)
         {
             var config = AssetDatabase.LoadAssetAtPath<GameConfig>(ConfigPath);
             if (config == null)
@@ -155,6 +172,12 @@ namespace Game.Editor
             var so = new SerializedObject(config);
             SetObject(so, "uiFont", fontAsset);
             SetObject(so, "uiTextMaterial", material);
+            if (titleAsset != null && titleMaterial != null)
+            {
+                SetObject(so, "titleFont", titleAsset);
+                SetObject(so, "titleMaterial", titleMaterial);
+            }
+
             SetObject(so, "soundBank", AssetDatabase.LoadAssetAtPath<Game.Audio.SoundBank>(AudioSynth.BankPath));
             SetFloat(so, "hudHeightRatio", 0.21f);
             SetFloat(so, "buttonsHeightRatio", 0.12f);

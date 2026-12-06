@@ -26,6 +26,8 @@ namespace Game.Core
         [Header("Ui and Audio")]
         [SerializeField] private TMP_FontAsset uiFont;
         [SerializeField] private Material uiTextMaterial;
+        [SerializeField] private TMP_FontAsset titleFont;
+        [SerializeField] private Material titleMaterial;
         [SerializeField] private SoundBank soundBank;
         [SerializeField, Range(0f, 1f)] private float masterVolume = 0.9f;
         [SerializeField, Range(0f, 0.2f)] private float pitchVariation = 0.04f;
@@ -71,6 +73,8 @@ namespace Game.Core
         public float OpenFlashDuration => openFlashDuration;
         public TMP_FontAsset UiFont => uiFont;
         public Material UiTextMaterial => uiTextMaterial;
+        public TMP_FontAsset TitleFont => titleFont;
+        public Material TitleMaterial => titleMaterial;
         public SoundBank SoundBank => soundBank;
         public float MasterVolume => masterVolume;
         public float PitchVariation => pitchVariation;

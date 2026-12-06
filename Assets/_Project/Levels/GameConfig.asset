@@ -26,6 +26,8 @@ MonoBehaviour:
   openFlashDuration: 0.35
   uiFont: {fileID: 11400000, guid: 8989d14498f2f4548a52cf9a238dbd59, type: 2}
   uiTextMaterial: {fileID: 2100000, guid: c146fe4a5c63b054e8dfddcf3258df43, type: 2}
+  titleFont: {fileID: 11400000, guid: 22dfb808860e7e3458d666d8fdab9fe9, type: 2}
+  titleMaterial: {fileID: 2100000, guid: 3ec7f3a0af61e2a46943c834aa898d53, type: 2}
   soundBank: {fileID: 11400000, guid: 4bae261ff83637b4880dd9497c803bce, type: 2}
   masterVolume: 0.9
   pitchVariation: 0.04
@@ -33,7 +35,7 @@ MonoBehaviour:
     basePoints: 30
     comboBonusPerStep: 10
     maxComboBonus: 200
-    comboWindow: 4
+    comboWindow: 5.2
     levelCompleteBonus: 50
   blockedTint: {r: 0.58, g: 0.66, b: 0.8, a: 1}
   faceFill: 0.72

@@ -17,13 +17,17 @@ namespace Game.Editor
         // Longest side, in pixels, the WebGL build keeps. Pictures not listed keep their size.
         private static readonly Dictionary<string, int> Limits = new Dictionary<string, int>
         {
-            { "bg_menu", 512 }, { "bg_game", 512 },
+            { "bg_menu", 512 }, { "bg_game", 512 }, { "bg_home", 1024 }, { "bg_splash", 1024 },
+            { "icon_close", 128 }, { "icon_settings", 128 }, { "icon_pen", 128 }, { "icon_target", 128 }, { "icon_music_on", 128 }, { "icon_music_off", 128 },
             { "app_icon", 256 },
             { "round_red", 256 }, { "round_gray", 256 }, { "round_purple", 256 }, { "round_blue", 256 }, { "round_orange", 256 }, { "round_green", 256 },
             { "star", 256 }, { "star_empty", 256 }, { "star_plate", 256 },
             { "badge_red", 128 }, { "badge_dark", 128 }, { "skull", 128 }, { "lock", 128 },
             { "dock", 512 }, { "tray_frame", 512 },
             { "sparkle", 128 },
+            { "icon_coin", 128 }, { "icon_flame", 128 }, { "icon_flame_off", 128 }, { "icon_daily", 128 },
+            { "combo_badge", 512 }, { "combo_timer_track", 512 }, { "combo_timer_fill", 512 },
+            { "progress_track", 512 }, { "progress_fill", 512 },
             { "icon_shuffle", 128 }, { "icon_retry", 128 }, { "icon_pause", 128 }, { "icon_undo", 128 }, { "icon_play", 128 },
             { "icon_wand", 128 }, { "icon_sound_off", 128 }, { "icon_sound_on", 128 }
         };

@@ -60,6 +60,15 @@ namespace Game.Core
         private float busyUntil;
         private float powerRefreshTime;
 
+        // The daily level: one extra hard level a day, made from the date while the game runs.
+        private bool firstAttempt = true;
+        private bool dailyMode;
+        private LevelData dailyData;
+        private Coroutine dailyRoutine;
+        private Action pendingStart;
+        private int winCoins;
+        private string winStreakText;
+
         // TEST ONLY: opens every level in the level select screen. Set to false before release.
         private const bool UnlockAllLevelsForTesting = false;
 
@@ -120,6 +129,17 @@ namespace Game.Core
                 ui.Lose.MenuClicked += GoToMenu;
                 ui.Menu.PlayClicked += PlayFromMenu;
                 ui.Menu.LevelsClicked += OpenLevelSelect;
+                ui.Menu.DailyClicked += OnDailyClicked;
+                ui.Menu.ProfileClicked += OpenProfile;
+                ui.Menu.SettingsClicked += OpenSettings;
+                ui.Menu.StreakClicked += OpenStreak;
+                ui.Streak.CloseClicked += CloseStreak;
+                ui.Profile.CloseClicked += CloseProfile;
+                ui.Profile.EditClicked += OpenProfileEdit;
+                ui.ProfileEdit.Saved += OnProfileSaved;
+                ui.Settings.CloseClicked += CloseSettings;
+                ui.Shop.BuyClicked += OnShopBuy;
+                ui.Shop.StartClicked += OnShopStart;
                 ui.Levels.BackClicked += ShowMenu;
                 ui.Levels.LevelChosen += OnLevelChosen;
             }
@@ -164,7 +184,9 @@ namespace Game.Core
                 return;
             }
 
-            ShowMenu();
+            // The app icon and name show for a moment, then the main menu opens.
+            AudioManager.PlayMusic(MusicId.Menu);
+            ui.Splash.Play(ShowMenu);
         }
 
         private int LevelCount => levelDatabase != null && levelDatabase.Count > 0 ? levelDatabase.Count : 1;
@@ -200,13 +222,159 @@ namespace Game.Core
         private void ShowMenu()
         {
             EndLevel();
+            dailyMode = false;
             phase = Phase.Menu;
             AudioManager.PlayMusic(MusicId.Menu);
             AudioManager.DuckMusic(1f);
             ui.Levels.CloseImmediate();
             SetupMenuDecor();
+            ui.Menu.SetProfile(SaveData.GetAvatar());
             var unlocked = SaveData.GetUnlocked(LevelCount);
             ui.Menu.Show(unlocked, SaveData.TotalStars(LevelCount), LevelCount * SaveData.MaxStars);
+            var today = Today();
+            ui.Menu.SetStatus(SaveData.GetCoins(), SaveData.GetStreak(today), SaveData.WonToday(today), SaveData.IsDailyCleared(today));
+        }
+
+        private void OpenProfile()
+        {
+            ui.Profile.Show(SaveData.GetProfileName(), SaveData.GetAvatar(), SaveData.GetUnlocked(LevelCount),
+                SaveData.GetFirstTryWins(), SaveData.GetBestStreak(Today()), SaveData.GetDailyWins());
+        }
+
+        private void CloseProfile()
+        {
+            ui.Profile.CloseImmediate();
+        }
+
+        private void OpenProfileEdit()
+        {
+            ui.ProfileEdit.Show(SaveData.GetProfileName(), SaveData.GetAvatar());
+        }
+
+        private void OnProfileSaved(string newName, int avatarIndex)
+        {
+            SaveData.SetProfileName(newName);
+            SaveData.SetAvatar(avatarIndex);
+            ui.Profile.SetIdentity(SaveData.GetProfileName(), SaveData.GetAvatar());
+            ui.Menu.SetProfile(SaveData.GetAvatar());
+        }
+
+        private void OpenStreak()
+        {
+            var today = Today();
+            var week = SaveData.StreakWeek(today, out var todayIndex);
+            ui.Streak.Show(SaveData.GetStreak(today), SaveData.WonToday(today), week, todayIndex);
+        }
+
+        private void CloseStreak()
+        {
+            ui.Streak.CloseImmediate();
+        }
+
+        private void OpenSettings()
+        {
+            ui.Settings.Show();
+        }
+
+        private void CloseSettings()
+        {
+            ui.Settings.CloseImmediate();
+        }
+
+        // The date the streak and the daily level go by: the device's local date.
+        private static int Today()
+        {
+            return SaveData.TodayKey(DateTime.Now);
+        }
+
+        private static int[] ReadPowerCounts()
+        {
+            var counts = new int[SaveData.PowerKinds];
+            for (var i = 0; i < counts.Length; i++)
+            {
+                counts[i] = SaveData.GetPower(i);
+            }
+
+            return counts;
+        }
+
+        // Before a level starts, a player who can afford a power-up gets the shop first; the level starts from its Start button.
+        private void BeginLevel(Action start)
+        {
+            // Every level that begins here is a fresh first attempt (a restart or a retry goes around this).
+            Action fresh = () =>
+            {
+                firstAttempt = true;
+                start();
+            };
+
+            if (SaveData.GetCoins() >= CoinSettings.CheapestPrice)
+            {
+                pendingStart = fresh;
+                ui.Shop.Show(SaveData.GetCoins(), ReadPowerCounts());
+                return;
+            }
+
+            fresh();
+        }
+
+        private void OnShopBuy(int kind)
+        {
+            if (!SaveData.TrySpendCoins(CoinSettings.PriceOf(kind)))
+            {
+                return;
+            }
+
+            SaveData.SetPower(kind, SaveData.GetPower(kind) + 1);
+            AudioManager.Play(SoundId.Star, 0.9f, 1.2f);
+            ui.Shop.Refresh(SaveData.GetCoins(), ReadPowerCounts());
+        }
+
+        private void OnShopStart()
+        {
+            var start = pendingStart;
+            pendingStart = null;
+            ui.Shop.Close(start);
+        }
+
+        private void OnDailyClicked()
+        {
+            if (SaveData.IsDailyCleared(Today()) || dailyRoutine != null)
+            {
+                return;
+            }
+
+            BeginLevel(() => dailyRoutine = StartCoroutine(DailyRoutine()));
+        }
+
+        // The level of the day is made right now (the loading screen is up while it is), then played like any other level.
+        private IEnumerator DailyRoutine()
+        {
+            var tileSet = levelDatabase != null && levelDatabase.Count > 0 ? levelDatabase.Get(0).TileSet : levelData != null ? levelData.TileSet : null;
+            ui.Menu.CloseImmediate();
+            ui.Splash.Play(null);
+            yield return null;
+            yield return null;
+
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var generated = DailyLevel.Create(Today());
+            watch.Stop();
+            Debug.Log("GameBootstrap: gunluk seviye " + watch.ElapsedMilliseconds + " ms, " + generated.Placements.Count + " tas");
+
+            if (dailyData != null)
+            {
+                Destroy(dailyData);
+            }
+
+            dailyData = LevelData.Create(tileSet, generated.Placements);
+            while (ui.Splash.IsOpen)
+            {
+                yield return null;
+            }
+
+            dailyMode = true;
+            dailyRoutine = null;
+            StartLevel();
         }
 
         private void SetupMenuDecor()
@@ -234,7 +402,8 @@ namespace Game.Core
         private void PlayFromMenu()
         {
             levelIndex = SaveData.GetUnlocked(LevelCount) - 1;
-            StartLevel();
+            dailyMode = false;
+            BeginLevel(StartLevel);
         }
 
         private void OpenLevelSelect()
@@ -247,7 +416,8 @@ namespace Game.Core
         private void OnLevelChosen(int index)
         {
             levelIndex = index;
-            StartLevel();
+            dailyMode = false;
+            BeginLevel(StartLevel);
         }
 
         private void LoadPowerInventory()
@@ -263,6 +433,11 @@ namespace Game.Core
             var i = (int)kind;
             powerCounts[i] = Mathf.Max(0, powerCounts[i] - 1);
             SaveData.SetPower(i, powerCounts[i]);
+        }
+
+        private static string PowerName(int kind)
+        {
+            return kind == 0 ? "Undo" : kind == 1 ? "Shuffle" : "Wand";
         }
 
         private static string RewardText(int[] granted)
@@ -308,13 +483,19 @@ namespace Game.Core
 
         private void StartLevel()
         {
-            if (levelDatabase != null && levelDatabase.Count > 0)
+            var activeData = levelData;
+            if (dailyMode)
+            {
+                activeData = dailyData;
+            }
+            else if (levelDatabase != null && levelDatabase.Count > 0)
             {
                 levelIndex = Mathf.Clamp(levelIndex, 0, levelDatabase.Count - 1);
                 levelData = levelDatabase.Get(levelIndex);
+                activeData = levelData;
             }
 
-            if (levelData == null || levelData.TileSet == null || gameCamera == null)
+            if (activeData == null || activeData.TileSet == null || gameCamera == null)
             {
                 Debug.LogError("GameBootstrap: levelData, TileSet veya kamera eksik.");
                 return;
@@ -340,7 +521,7 @@ namespace Game.Core
             currentMatch = null;
             phase = Phase.Playing;
 
-            var placements = new List<TilePlacement>(levelData.Placements);
+            var placements = new List<TilePlacement>(activeData.Placements);
             var board = new BoardModel(placements);
             var tray = new TrayModel();
             controller = new GameController(board, tray, config.ScoreSettings);
@@ -360,7 +541,7 @@ namespace Game.Core
             var boardGo = new GameObject("Board");
             boardGo.transform.SetParent(levelRoot.transform, false);
             boardView = boardGo.AddComponent<BoardView>();
-            boardView.Build(board, levelData.TileSet, config, Layout.Board.center, Layout.Board.size);
+            boardView.Build(board, activeData.TileSet, config, Layout.Board.center, Layout.Board.size);
 
             var trayGo = new GameObject("Tray");
             trayGo.transform.SetParent(levelRoot.transform, false);
@@ -368,11 +549,28 @@ namespace Game.Core
             trayView.Build(tray.Capacity, config, Layout.Tray.center, Layout.Tray.width, boardView.TileWorldSize);
 
             maxScore = EstimateMaxScore(placements.Count);
-            ui.Hud.ResetForLevel(levelIndex + 1, maxScore);
+            var hard = dailyMode || LevelPresets.IsHard(levelIndex);
+            if (dailyMode)
+            {
+                ui.Hud.ResetForLevel("Daily", maxScore);
+            }
+            else
+            {
+                ui.Hud.ResetForLevel(levelIndex + 1, maxScore);
+            }
+
             ui.Glow.SetCombo(0);
-            ui.Hud.SetHard(LevelPresets.IsHard(levelIndex));
-            ui.Banner.Show(levelIndex + 1, LevelPresets.IsHard(levelIndex));
-            AudioManager.PlayMusic(LevelPresets.IsHard(levelIndex) ? MusicId.Hard : MusicId.Game);
+            ui.Hud.SetHard(hard);
+            if (dailyMode)
+            {
+                ui.Banner.Show("Daily", hard);
+            }
+            else
+            {
+                ui.Banner.Show(levelIndex + 1, hard);
+            }
+
+            AudioManager.PlayMusic(hard ? MusicId.Hard : MusicId.Game);
             AudioManager.DuckMusic(1f);
             inputUnlockTime = Time.time + boardView.IntroDuration * 0.9f;
             busyUntil = 0f;
@@ -578,8 +776,8 @@ namespace Game.Core
             AudioManager.Play(SoundId.Star, 0.9f, 1.1f);
             while (controller.State == GameState.Playing)
             {
-                var tile = controller.FindOpenTile(type);
-                if (tile == null || !controller.TryPick(tile))
+                var tile = controller.FindMagicTile(type);
+                if (tile == null || !controller.TryPick(tile, true))
                 {
                     break;
                 }
@@ -601,6 +799,9 @@ namespace Game.Core
             AudioManager.Play(SoundId.Tap, 0.8f, 1f + controller.Tray.Count * 0.03f);
             if (view != null)
             {
+                // The wand can pull a tile out from under others or out of the ice: show it plainly on its way to the tray.
+                view.SetBlocked(false, true);
+                view.SetFrozen(false, true);
                 trayView.Receive(view, trayIndex, OnTileLanded);
             }
 
@@ -672,13 +873,38 @@ namespace Game.Core
             phase = Phase.Ended;
             AudioManager.DuckMusic(0.25f);
             winStars = StarsFor(controller.Score);
-            winReward = SaveData.Complete(levelIndex, winStars, LevelCount);
+            var today = Today();
+            if (dailyMode)
+            {
+                var wasCleared = SaveData.IsDailyCleared(today);
+                winReward = SaveData.CompleteDaily(today, winStars);
+                winCoins = wasCleared ? 0 : CoinSettings.DailyReward;
+            }
+            else
+            {
+                var firstClear = !SaveData.IsCleared(levelIndex);
+                SaveData.CountFirstTryWin(levelIndex, firstAttempt);
+                winReward = SaveData.Complete(levelIndex, winStars, LevelCount);
+                winCoins = CoinSettings.LevelReward(winStars, firstClear, LevelPresets.IsHard(levelIndex));
+            }
+
+            SaveData.AddCoins(winCoins);
+
+            // Any level won counts for today's streak; every fifth day brings a random power-up.
+            var streak = SaveData.RegisterWin(today);
+            winStreakText = "Streak: " + streak.Count + (streak.Count == 1 ? " day" : " days");
+            if (streak.RewardKind >= 0)
+            {
+                winStreakText += "   +1 " + PowerName(streak.RewardKind);
+            }
+
             LoadPowerInventory();
             endRoutine = StartCoroutine(WinRoutine());
         }
 
         private void OnLevelLost()
         {
+            firstAttempt = false;
             phase = Phase.Ended;
             AudioManager.DuckMusic(0.25f);
             endRoutine = StartCoroutine(LoseRoutine());
@@ -700,7 +926,7 @@ namespace Game.Core
             var width = halfHeight * 2f * gameCamera.aspect;
             var origin = gameCamera.transform.position;
             particles.Confetti(origin, width, origin.y + halfHeight + 0.5f, 90);
-            ui.Win.Show(controller.Score, winStars, RewardText(winReward), LevelPresets.IsHard(levelIndex));
+            ui.Win.Show(controller.Score, winStars, RewardText(winReward), dailyMode || LevelPresets.IsHard(levelIndex), winCoins, winStreakText, dailyMode ? "Daily Complete!" : null);
             yield return new WaitForSeconds(0.7f);
             particles.Confetti(origin, width, origin.y + halfHeight + 0.5f, 70);
         }
@@ -748,6 +974,7 @@ namespace Game.Core
 
         private void RestartLevel()
         {
+            firstAttempt = false;
             StartLevel();
         }
 
@@ -755,14 +982,15 @@ namespace Game.Core
         {
             ui.Win.Close(() =>
             {
-                if (levelIndex + 1 >= LevelCount)
+                // After the daily level the way leads back to the menu.
+                if (dailyMode || levelIndex + 1 >= LevelCount)
                 {
                     ShowMenu();
                     return;
                 }
 
                 levelIndex++;
-                StartLevel();
+                BeginLevel(StartLevel);
             });
         }
 
@@ -789,9 +1017,65 @@ namespace Game.Core
         {
             Directory.CreateDirectory(directory);
             yield return null;
+
+            // The loading screen, halfway through its bar.
+            ui.Splash.Play(null);
+            yield return CaptureWait(0.9f);
+            yield return Shot("m0_splash");
+            yield return CaptureWait(1.0f);
+
             ShowMenu();
             yield return CaptureWait(0.7f);
             yield return Shot("m1_menu");
+            foreach (var phase in new[] { 0.04f, 0.3f, 0.55f, 0.8f, 0.97f })
+            {
+                ui.Menu.ForceSweep(phase);
+                yield return CaptureWait(0.25f);
+                yield return Shot("sweep" + Mathf.RoundToInt(phase * 100f));
+            }
+
+            ui.Menu.ForceSweep(-1f);
+
+            // The streak page, once with a running streak and once with none, and the menu with the day's level already won.
+            ui.Streak.Show(3, true, new[] { true, true, true, false, false, false, false }, 2);
+            yield return CaptureWait(0.7f);
+            yield return Shot("m12_streak");
+            ui.Streak.Show(0, false, new bool[7], 4);
+            yield return CaptureWait(0.5f);
+            yield return Shot("m12b_streak_none");
+            ui.Streak.CloseImmediate();
+            ui.Menu.SetStatus(250, 3, true, true);
+            ui.Menu.ShowNotice("You already won today's Daily!\nCome back tomorrow.");
+            yield return CaptureWait(0.5f);
+            yield return Shot("m1b_menu_daily_done");
+            yield return CaptureWait(2.4f);
+            ShowMenu();
+            yield return CaptureWait(0.4f);
+
+            // The profile, its edit window and the settings page, with made-up numbers.
+            ui.Profile.Show("Cannes035", 3, 121, 141, 23, 7);
+            yield return CaptureWait(0.7f);
+            yield return Shot("m10_profile");
+            ui.ProfileEdit.Show("Cannes035", 3);
+            yield return CaptureWait(0.8f);
+            yield return Shot("m10b_profile_edit");
+            ui.ProfileEdit.CloseImmediate();
+            ui.Profile.CloseImmediate();
+            ui.Settings.Show();
+            yield return CaptureWait(0.7f);
+            yield return Shot("m11_settings");
+
+            // Both switches off for a moment (the saved choice is put back right after the picture).
+            var musicWas = AudioManager.MusicMuted;
+            var soundWas = AudioManager.SoundMuted;
+            AudioManager.SetMusicMuted(true);
+            AudioManager.SetSoundMuted(true);
+            ui.Settings.Show();
+            yield return CaptureWait(0.5f);
+            yield return Shot("m11b_settings_off");
+            AudioManager.SetMusicMuted(musicWas);
+            AudioManager.SetSoundMuted(soundWas);
+            ui.Settings.CloseImmediate();
 
             ui.Menu.CloseImmediate();
             ui.Levels.Show(LevelCount, 12, i => i % 4, i => i < 11);
@@ -814,6 +1098,35 @@ namespace Game.Core
             StartLevel();
             yield return CaptureWait(boardView.IntroDuration + 1f);
             yield return Shot("m3_game_hud");
+
+            // Three quick matches with the wand, so the combo pill, its timer and the score bar can be seen.
+            for (var m = 0; m < 3; m++)
+            {
+                if (!controller.TryFindMagicType(out var comboType))
+                {
+                    break;
+                }
+
+                while (controller.State == GameState.Playing)
+                {
+                    var comboTile = controller.FindMagicTile(comboType);
+                    if (comboTile == null || !controller.TryPick(comboTile, true))
+                    {
+                        break;
+                    }
+
+                    yield return CaptureWait(0.25f);
+                    if (controller.Tray.CountOfType(comboType) == 0)
+                    {
+                        break;
+                    }
+                }
+
+                yield return CaptureWait(0.5f);
+            }
+
+            yield return CaptureWait(0.3f);
+            yield return Shot("combo");
             for (var k = 0; k < 5; k++)
             {
                 var pickTile = FindDistinctOpenTile();
@@ -839,6 +1152,40 @@ namespace Game.Core
             ui.Lose.Show(456);
             yield return CaptureWait(0.8f);
             yield return Shot("m6_lose");
+            ui.Lose.CloseImmediate();
+
+            // The power-up shop and a win panel with coins and a streak (fake numbers, nothing is saved).
+            ui.Shop.Show(120, new[] { 1, 2, 0 });
+            yield return CaptureWait(0.8f);
+            yield return Shot("m7_shop");
+            ui.Shop.CloseImmediate();
+
+            ui.Win.Show(1234, 3, "+1 Undo   +1 Wand", true, 50, "Streak: 5 days   +1 Shuffle", "Daily Complete!");
+            yield return CaptureWait(3.2f);
+            yield return Shot("m8_win_daily");
+            ui.Win.CloseImmediate();
+
+            // The same panel with short lines, to check that the coin and the flame stay beside their text.
+            ui.Win.Show(800, 2, string.Empty, false, 20, "Streak: 1 day");
+            yield return CaptureWait(3.2f);
+            yield return Shot("m8b_win_short");
+            ui.Win.CloseImmediate();
+
+            // The daily level of today, made the same way as in the game.
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var generated = DailyLevel.Create(Today());
+            watch.Stop();
+            Debug.Log("Capture: gunluk seviye " + watch.ElapsedMilliseconds + " ms, " + generated.Placements.Count + " tas");
+            var tileSet = levelDatabase.Get(0).TileSet;
+            dailyData = LevelData.Create(tileSet, generated.Placements);
+            dailyMode = true;
+            StartLevel();
+            yield return CaptureWait(0.85f);
+            yield return Shot("m9_daily_banner");
+            yield return CaptureWait(boardView.IntroDuration + 0.8f);
+            yield return Shot("m9_daily_board");
+            dailyMode = false;
+
             yield return CaptureWait(0.3f);
             Application.Quit();
         }

@@ -20,11 +20,18 @@ namespace Game.UI
         private bool interactable = true;
 
         private Image sweep;
+        private float forcedSweep = -1f;
         private float sweepInterval = 3.2f;
         private float sweepWidth;
 
         public event Action Clicked;
         public event Action Rejected;
+
+        /// <summary>Freezes the light band at a point of its run (0 = start, 1 = end); a negative value lets it run on its own again. For screenshots.</summary>
+        public void ForceSweep(float progress)
+        {
+            forcedSweep = progress;
+        }
 
         /// <summary>A soft band of light that glides across the button every few seconds.</summary>
         public void EnableSweep(float interval = 3.2f)
@@ -35,14 +42,26 @@ namespace Game.UI
             }
 
             sweepInterval = interval;
+            // The light is clipped to the button's own rounded shape (a mask made from the body picture), so it can run
+            // across the whole button, from the very first to the very last point, without ever showing outside it.
             var mask = UiKit.Rect("SweepMask", visual);
-            // Keep the band away from the rounded ends so the clip edge never shows.
-            var side = Mathf.Max(14f, root.rect.height * 0.4f);
-            UiKit.Stretch(mask, side, 18, side, 18);
-            mask.gameObject.AddComponent<RectMask2D>();
-            sweepWidth = root.rect.width;
+            UiKit.Stretch(mask);
+            var shape = mask.gameObject.AddComponent<Image>();
+            shape.raycastTarget = false;
+            var body = visual.Find("Body");
+            var bodyImage = body != null ? body.GetComponent<Image>() : null;
+            if (bodyImage != null)
+            {
+                shape.sprite = bodyImage.sprite;
+                shape.type = bodyImage.type;
+                shape.pixelsPerUnitMultiplier = bodyImage.pixelsPerUnitMultiplier;
+            }
+
+            var clip = mask.gameObject.AddComponent<Mask>();
+            clip.showMaskGraphic = false;
+            sweepWidth = root.rect.width + root.rect.height * 1.6f;
             sweep = UiKit.Img(mask, "Sweep", UiSprites.Streak, new Color(1f, 1f, 1f, 0.55f), 1f, false);
-            UiKit.Place(sweep.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(root.rect.height * 0.9f, root.rect.height * 2.2f), new Vector2(-sweepWidth, 0f));
+            UiKit.Place(sweep.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(root.rect.height * 0.9f, root.rect.height * 2.2f), new Vector2(-sweepWidth * 0.5f, 0f));
             sweep.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 22f);
             sweep.enabled = false;
         }
@@ -54,7 +73,7 @@ namespace Game.UI
                 return;
             }
 
-            var u = (Time.unscaledTime % sweepInterval) / 0.85f;
+            var u = forcedSweep >= 0f ? forcedSweep : (Time.unscaledTime % sweepInterval) / 0.85f;
             if (u >= 1f)
             {
                 sweep.enabled = false;
@@ -62,7 +81,7 @@ namespace Game.UI
             }
 
             sweep.enabled = true;
-            var x = Mathf.Lerp(-sweepWidth * 0.55f, sweepWidth * 0.55f, Ease.Evaluate(EaseType.InOutSine, u));
+            var x = Mathf.Lerp(-sweepWidth * 0.5f, sweepWidth * 0.5f, Ease.Evaluate(EaseType.InOutSine, u));
             sweep.rectTransform.anchoredPosition = new Vector2(x, 0f);
         }
 

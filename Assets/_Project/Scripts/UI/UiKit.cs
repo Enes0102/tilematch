@@ -54,7 +54,10 @@ namespace Game.UI
     {
         private static TMP_FontAsset font;
         private static Material baseMaterial;
+        private static TMP_FontAsset titleFont;
+        private static Material titleBaseMaterial;
         private static readonly Dictionary<int, Material> Materials = new Dictionary<int, Material>();
+        private static readonly Dictionary<int, Material> TitleMaterials = new Dictionary<int, Material>();
 
         private static Color backgroundTop = Palette.Mint;
         private static Color backgroundMiddle = Palette.Mint;
@@ -64,6 +67,9 @@ namespace Game.UI
         {
             font = config != null ? config.UiFont : null;
             baseMaterial = config != null ? config.UiTextMaterial : null;
+            // Titles use their own bolder font; without one they fall back to the normal font.
+            titleFont = config != null && config.TitleFont != null ? config.TitleFont : font;
+            titleBaseMaterial = config != null && config.TitleMaterial != null ? config.TitleMaterial : baseMaterial;
             if (config != null)
             {
                 backgroundTop = config.BackgroundTop;
@@ -72,6 +78,7 @@ namespace Game.UI
             }
 
             Materials.Clear();
+            TitleMaterials.Clear();
         }
 
         /// <summary>A vertical gradient in the same colours as the in-game background, for full-screen menus.</summary>
@@ -134,20 +141,22 @@ namespace Game.UI
             return image;
         }
 
-        private static Material GetMaterial(Color outline, float width, bool shadow)
+        private static Material GetMaterial(Color outline, float width, bool shadow, bool title = false)
         {
-            if (baseMaterial == null)
+            var source = title ? titleBaseMaterial : baseMaterial;
+            var cache = title ? TitleMaterials : Materials;
+            if (source == null)
             {
                 return null;
             }
 
             var key = ((int)(outline.r * 255f) << 24) ^ ((int)(outline.g * 255f) << 16) ^ ((int)(outline.b * 255f) << 8) ^ (int)(width * 1000f) ^ (shadow ? 0x5A5A : 0);
-            if (Materials.TryGetValue(key, out var existing) && existing != null)
+            if (cache.TryGetValue(key, out var existing) && existing != null)
             {
                 return existing;
             }
 
-            var material = new Material(baseMaterial);
+            var material = new Material(source);
             material.SetColor(ShaderUtilities.ID_OutlineColor, outline);
             material.SetFloat(ShaderUtilities.ID_OutlineWidth, width);
             if (shadow)
@@ -164,21 +173,22 @@ namespace Game.UI
                 material.DisableKeyword(ShaderUtilities.Keyword_Underlay);
             }
 
-            Materials[key] = material;
+            cache[key] = material;
             return material;
         }
 
-        public static TextMeshProUGUI Label(Transform parent, string name, string text, float size, Color fill, Color? outline = null, float outlineWidth = 0.22f, bool shadow = true)
+        public static TextMeshProUGUI Label(Transform parent, string name, string text, float size, Color fill, Color? outline = null, float outlineWidth = 0.22f, bool shadow = true, bool title = false)
         {
             var rt = Rect(name, parent);
             var label = rt.gameObject.AddComponent<TextMeshProUGUI>();
-            if (font != null)
+            var chosenFont = title ? titleFont : font;
+            if (chosenFont != null)
             {
-                label.font = font;
+                label.font = chosenFont;
             }
 
             var outlineColor = outline ?? Palette.ForestDark;
-            var material = GetMaterial(outlineColor, outlineWidth, shadow);
+            var material = GetMaterial(outlineColor, outlineWidth, shadow, title);
             if (material != null)
             {
                 label.fontSharedMaterial = material;
@@ -195,12 +205,37 @@ namespace Game.UI
             return label;
         }
 
-        public static PressButton Button(Transform parent, string name, Vector2 size, Color body, string text, float fontSize, Sprite icon = null, bool squircle = false)
+        // The text stays exactly in the middle of the button; the icon sits right beside it (on its left) instead of far out at the button's edge.
+        private static void NestleIcon(Image iconImage, TextMeshProUGUI label, Vector2 buttonSize, float iconShare)
+        {
+            if (iconImage == null)
+            {
+                return;
+            }
+
+            // Measured when the button is on screen (see IconBesideText), not now: a hidden screen measures zero.
+            var nestle = label.gameObject.AddComponent<IconBesideText>();
+            nestle.Icon = iconImage.rectTransform;
+            nestle.Label = label;
+            nestle.IconSize = Mathf.Min(buttonSize.x, buttonSize.y) * iconShare;
+            nestle.Gap = IconGap;
+            nestle.IconLift = 4f - label.rectTransform.anchoredPosition.y;
+            nestle.CentreGroup = false;
+        }
+
+        // Space between a button's icon and its text.
+        private const float IconGap = 22f;
+
+        // Where the middle of a title-font button label sits above the button's centre: the buttons have a lip along the
+        // bottom, so the face the text sits on is a little above the middle of the whole picture.
+        private const float TitleLabelRise = 6f;
+
+        public static PressButton Button(Transform parent, string name, Vector2 size, Color body, string text, float fontSize, Sprite icon = null, bool squircle = false, bool title = false, bool centreText = false)
         {
             var art = UiArt.Get((squircle ? "round_" : "button_") + UiArt.ColorName(body));
             if (art != null)
             {
-                return ArtButton(parent, name, size, art, squircle, text, fontSize, icon);
+                return ArtButton(parent, name, size, art, squircle, text, fontSize, icon, title, body, centreText);
             }
 
             var root = Rect(name, parent);
@@ -258,8 +293,19 @@ namespace Game.UI
 
             if (!string.IsNullOrEmpty(text))
             {
-                label = Label(visual, "Label", text, fontSize, Palette.Cream);
-                Place(label.rectTransform, new Vector2(0.5f, 0.5f), size, new Vector2(icon != null ? size.y * 0.22f : 0f, 5f));
+                label = title
+                    ? Label(visual, "Label", text, fontSize, Palette.Cream, Palette.Darken(body, 0.7f), 0.24f, true, true)
+                    : Label(visual, "Label", text, fontSize, Palette.Cream);
+                Place(label.rectTransform, new Vector2(0.5f, 0.5f), size, new Vector2(title || centreText ? 0f : (icon != null ? size.y * 0.22f : 0f), title ? TitleLabelRise : 5f));
+                if (title)
+                {
+                    label.gameObject.AddComponent<CurvedText>();
+                }
+
+                if (title || centreText)
+                {
+                    NestleIcon(iconImage, label, size, 0.5f);
+                }
             }
 
             var disabled = Img(visual, "Disabled", UiSprites.Round, new Color(0.45f, 0.5f, 0.45f, 0.62f), scale);
@@ -271,7 +317,7 @@ namespace Game.UI
         }
 
         // A button made from the artist's sprites: one 9-sliced (or round) body image, the icon and the label.
-        private static PressButton ArtButton(Transform parent, string name, Vector2 size, Sprite art, bool round, string text, float fontSize, Sprite icon)
+        private static PressButton ArtButton(Transform parent, string name, Vector2 size, Sprite art, bool round, string text, float fontSize, Sprite icon, bool title, Color body, bool centreText)
         {
             var root = Rect(name, parent);
             root.sizeDelta = size;
@@ -308,8 +354,21 @@ namespace Game.UI
 
             if (!string.IsNullOrEmpty(text))
             {
-                label = Label(visual, "Label", text, fontSize, Palette.Cream);
-                Place(label.rectTransform, new Vector2(0.5f, 0.5f), size, new Vector2(icon != null ? size.y * 0.22f : 0f, 8f));
+                // Title buttons get the bolder font and an outline in a dark shade of the button's own colour.
+                label = title
+                    ? Label(visual, "Label", text, fontSize, Palette.Cream, Palette.Darken(body, 0.7f), 0.24f, true, true)
+                    : Label(visual, "Label", text, fontSize, Palette.Cream);
+                Place(label.rectTransform, new Vector2(0.5f, 0.5f), size, new Vector2(title || centreText ? 0f : (icon != null ? size.y * 0.22f : 0f), title ? TitleLabelRise : 8f));
+                if (title)
+                {
+                    // Centred on the letters themselves, exactly in the middle of the button.
+                    label.gameObject.AddComponent<CurvedText>();
+                }
+
+                if (title || centreText)
+                {
+                    NestleIcon(iconImage, label, size, 0.52f);
+                }
             }
 
             var disabled = ArtBody(visual, "Disabled", art, round, size.y, new Color(0.3f, 0.36f, 0.42f, 0.55f));
@@ -317,6 +376,36 @@ namespace Game.UI
 
             button.Setup(root, visual, group, disabled.gameObject, label, iconImage);
             return button;
+        }
+
+        /// <summary>
+        /// A thin gold line around a button made from the artist's sprites: the same gold as the frames of the profile and
+        /// settings pages. It is drawn behind the body, so it only shows as a border.
+        /// </summary>
+        public static void GoldOutline(PressButton button, float width = 7f)
+        {
+            var visual = button.Root.Find("Visual");
+            var body = visual != null ? visual.Find("Body") : null;
+            var bodyImage = body != null ? body.GetComponent<Image>() : null;
+            if (bodyImage == null || bodyImage.sprite == null)
+            {
+                return;
+            }
+
+            var index = body.GetSiblingIndex();
+            var layers = new[]
+            {
+                (PageKit.GoldDark, width + 2.5f, "GoldRim"),
+                (PageKit.Gold, width, "GoldLine")
+            };
+            for (var i = 0; i < layers.Length; i++)
+            {
+                // A plain white capsule, tinted: the button's own picture would mix its green or blue into the gold.
+                var image = SlicedArt(visual, layers[i].Item3, UiSprites.Capsule, button.Root.rect.height + layers[i].Item2 * 2f, layers[i].Item1);
+                var grow = -layers[i].Item2;
+                Stretch(image.rectTransform, grow, grow - 1.5f, grow, grow);
+                image.transform.SetSiblingIndex(index + i);
+            }
         }
 
         private static Image ArtBody(Transform parent, string name, Sprite art, bool round, float height, Color color)
@@ -333,6 +422,27 @@ namespace Game.UI
         }
 
         // The sliced top and bottom borders together take up most of the button's height; the middle strip stays small.
+        /// <summary>A piece cut from the middle of a picture (between two shares of its width), so a bar fill with round ends can become a plain strip.</summary>
+        public static Sprite CentreStrip(Sprite art, float from, float to)
+        {
+            var r = art.rect;
+            var strip = new Rect(r.x + r.width * from, r.y, r.width * (to - from), r.height);
+            return Sprite.Create(art.texture, strip, new Vector2(0.5f, 0.5f), art.pixelsPerUnit, 0u, SpriteMeshType.FullRect);
+        }
+
+        /// <summary>
+        /// A 9-sliced picture that fills its parent: the corners and round ends keep the art's own proportions at the given
+        /// displayed height, and only the middle stretches (used for the bars and the combo badge).
+        /// </summary>
+        public static Image SlicedArt(Transform parent, string name, Sprite art, float height, Color color)
+        {
+            var image = Img(parent, name, art, color, 1f, true);
+            image.raycastTarget = false;
+            Stretch(image.rectTransform);
+            image.pixelsPerUnitMultiplier = Mathf.Max(0.05f, art.rect.height / Mathf.Max(1f, height));
+            return image;
+        }
+
         private static void ScaleSlicedHeight(Image image, Sprite art, float height)
         {
             var vertical = art.border.y + art.border.w;
@@ -520,8 +630,16 @@ namespace Game.UI
                 Place(picture.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(width, width / aspect), Vector2.zero);
                 picture.rectTransform.pivot = new Vector2(0.5f, 1f - bandCentreFromTop);
                 picture.rectTransform.anchoredPosition = Vector2.zero;
-                var ribbonLabel = Label(root, "Label", text, fontSize, Palette.Cream);
-                Place(ribbonLabel.rectTransform, new Vector2(0.5f, 0.5f), size, new Vector2(0f, 4f));
+                var ribbonLabel = Label(root, "Label", text, fontSize, Palette.Cream, Palette.Darken(color, 0.72f), 0.24f, true, true);
+                // The text stays on the front band (about 60% of the picture's width, which is where the band is flat
+                // enough), shrinks to fit it, and follows the band's own arch: the band drops by about 0.59 x d x d / width.
+                Place(ribbonLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(width * 0.6f, size.y), Vector2.zero);
+                ribbonLabel.enableAutoSizing = true;
+                ribbonLabel.fontSizeMax = fontSize;
+                ribbonLabel.fontSizeMin = fontSize * 0.4f;
+                var arch = ribbonLabel.gameObject.AddComponent<CurvedText>();
+                arch.Curvature = 0.59f / width;
+                root.gameObject.AddComponent<RibbonArch>().Curvature = arch.Curvature;
                 return root;
             }
 
@@ -548,8 +666,12 @@ namespace Game.UI
             Stretch(face.rectTransform);
             var gloss = Img(root, "Gloss", UiSprites.Gloss, Color.white, 0.45f);
             Stretch(gloss.rectTransform, 4, 4, 4, 4);
-            var label = Label(root, "Label", text, fontSize, Palette.Cream);
-            Place(label.rectTransform, new Vector2(0.5f, 0.5f), size, new Vector2(0f, 4f));
+            var label = Label(root, "Label", text, fontSize, Palette.Cream, Palette.Darken(color, 0.72f), 0.24f, true, true);
+            Place(label.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(size.x * 0.8f, size.y), new Vector2(0f, 4f));
+            label.enableAutoSizing = true;
+            label.fontSizeMax = fontSize;
+            label.fontSizeMin = fontSize * 0.4f;
+            label.gameObject.AddComponent<CurvedText>();
             return root;
         }
     }

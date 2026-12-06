@@ -35,10 +35,25 @@ namespace Game.Editor
             public float TopFraction;
             public float BottomFraction;
             public float BadgeMask;
+            // Colour boost applied while importing (1 = none): more saturated and a little brighter.
+            public float Saturation;
+            public float Brightness;
+
+            /// <summary>Above 0: turns the picture into a black-and-white version (by the brightness of each colour) with this much contrast.</summary>
+            public float Grey;
+
+            /// <summary>Above 0: small bites the clean-up took out of the edge (bright highlights that look like the background) are filled back, up to this many source pixels deep.</summary>
+            public int FillBites;
         }
 
         private static Spec SpecFor(string name)
         {
+            if (name == "button_green")
+            {
+                // The green is a deep forest shade next to the others; made fresher and brighter so Play stands out.
+                return new Spec { Bg = Background.White, MaxSize = 512, SliceFraction = 0.33f, TopFraction = 0.30f, BottomFraction = 0.44f, Saturation = 1.15f, Brightness = 1.3f };
+            }
+
             if (name.StartsWith("button_"))
             {
                 // The darker lip along the bottom starts about two thirds down, so the bottom border has to include it;
@@ -54,6 +69,43 @@ namespace Game.Editor
             if (name.StartsWith("round_") || name.StartsWith("ribbon_") || name == "star" || name == "skull")
             {
                 return new Spec { Bg = Background.White, MaxSize = 512 };
+            }
+
+            // The coin, the flame and the daily calendar are pictures on a plain white background (the older icons are on green).
+            // The calendar's cream page is nearly white, so it keeps its light edges.
+            if (name == "icon_coin" || name == "icon_flame")
+            {
+                return new Spec { Bg = Background.White, MaxSize = 256 };
+            }
+
+            // The page icons (close, settings, pen, bullseye, music) are drawn on a plain white background.
+            // They are cream-white themselves, so the strict clean-up keeps their pale edges, and the white inside the gear
+            // and inside the note is cleared (FillHoles).
+            if (name == "icon_music_off")
+            {
+                // This picture's background is a slightly grey off-white, which the strict clean-up leaves behind as specks.
+                return new Spec { Bg = Background.Light, MaxSize = 256, FillHoles = true };
+            }
+
+            if (name == "icon_close")
+            {
+                // Its bright top highlights look like the white background, so the edge got ragged bites: fill them back.
+                return new Spec { Bg = Background.WhiteStrict, MaxSize = 256, FillHoles = true, FillBites = 9 };
+            }
+
+            if (name == "icon_settings" || name == "icon_pen" || name == "icon_music_on")
+            {
+                return new Spec { Bg = Background.WhiteStrict, MaxSize = 256, FillHoles = true };
+            }
+
+            if (name == "icon_target")
+            {
+                return new Spec { Bg = Background.White, MaxSize = 256 };
+            }
+
+            if (name == "icon_daily")
+            {
+                return new Spec { Bg = Background.WhiteStrict, MaxSize = 256 };
             }
 
             if (name.StartsWith("icon_"))
@@ -90,6 +142,36 @@ namespace Game.Editor
             if (name == "star_plate")
             {
                 return new Spec { Bg = Background.White, MaxSize = 512 };
+            }
+
+            // Pill-shaped bars: stretched sideways, so the round ends (half the height each) stay as they are.
+            // The empty track pictures are frames with a plain white inside that has to be cleared.
+            if (name == "combo_badge")
+            {
+                return new Spec { Bg = Background.White, MaxSize = 1024, SliceFraction = 0.48f };
+            }
+
+            // The score bar: a thick cream frame and an orange fill, both capsules with fully round ends (so the slice is
+            // half the height on every side). The frame's inside is plain white and has to be cleared.
+            if (name == "progress_fill")
+            {
+                return new Spec { Bg = Background.White, MaxSize = 1024, SliceFraction = 0.49f };
+            }
+
+            if (name == "progress_track")
+            {
+                return new Spec { Bg = Background.White, MaxSize = 1024, SliceFraction = 0.49f, FillHoles = true };
+            }
+
+            // The yellow combo timer fill is made more vivid when it is imported.
+            if (name == "combo_timer_fill")
+            {
+                return new Spec { Bg = Background.White, MaxSize = 1024, SliceFraction = 0.48f, Saturation = 1.35f, Brightness = 1.08f };
+            }
+
+            if (name == "combo_timer_track")
+            {
+                return new Spec { Bg = Background.White, MaxSize = 1024, SliceFraction = 0.48f, FillHoles = true };
             }
 
             // Pale rims (white or silver ring, glass): clean the light shadow but stop at the darker rim line.
@@ -147,6 +229,18 @@ namespace Game.Editor
                 {
                     written.Add((OutputFolder + "/" + name + ".png", spec));
                 }
+
+                // A greyed copy of the flame, shown while the day's streak is not safe yet.
+                if (name == "icon_flame")
+                {
+                    var off = spec;
+                    off.Grey = 1.5f;
+                    off.Brightness = 0.9f;
+                    if (ProcessFile(file, Path.Combine(outputDir, "icon_flame_off.png"), off))
+                    {
+                        written.Add((OutputFolder + "/icon_flame_off.png", off));
+                    }
+                }
             }
 
             AssetDatabase.Refresh();
@@ -188,12 +282,22 @@ namespace Game.Editor
             }
             else if (spec.Bg != Background.None)
             {
-                pixels = RemoveBackground(pixels, w, h, spec.Bg, spec.FillHoles);
+                pixels = RemoveBackground(pixels, w, h, spec.Bg, spec.FillHoles, spec.FillBites);
             }
 
             if (spec.BadgeMask > 0f)
             {
                 ApplyBadgeMask(pixels, w, h, spec.BadgeMask);
+            }
+
+            if (spec.Saturation > 0f && (Math.Abs(spec.Saturation - 1f) > 0.001f || Math.Abs(spec.Brightness - 1f) > 0.001f))
+            {
+                BoostColour(pixels, spec.Saturation, spec.Brightness <= 0f ? 1f : spec.Brightness);
+            }
+
+            if (spec.Grey > 0f)
+            {
+                Greyscale(pixels, spec.Grey, spec.Brightness <= 0f ? 1f : spec.Brightness);
             }
 
             pixels = Crop(pixels, ref w, ref h, spec.Bg == Background.None ? 0 : 3);
@@ -204,6 +308,39 @@ namespace Game.Editor
             File.WriteAllBytes(target, outTex.EncodeToPNG());
             UnityEngine.Object.DestroyImmediate(outTex);
             return true;
+        }
+
+        // A black-and-white copy: each colour becomes the grey of its own brightness (so the dark outline stays darker than
+        // the bright heart), stretched around the middle by `contrast` and scaled by `brightness`.
+        private static void Greyscale(Color32[] px, float contrast, float brightness)
+        {
+            for (var i = 0; i < px.Length; i++)
+            {
+                if (px[i].a == 0)
+                {
+                    continue;
+                }
+
+                var luminance = (0.299f * px[i].r + 0.587f * px[i].g + 0.114f * px[i].b) / 255f;
+                var g = Mathf.Clamp01((luminance - 0.5f) * contrast + 0.5f) * brightness;
+                var b = (byte)Mathf.RoundToInt(g * 255f);
+                px[i] = new Color32(b, b, b, px[i].a);
+            }
+        }
+
+        private static void BoostColour(Color32[] px, float saturation, float brightness)
+        {
+            for (var i = 0; i < px.Length; i++)
+            {
+                if (px[i].a == 0)
+                {
+                    continue;
+                }
+
+                Color.RGBToHSV(new Color32(px[i].r, px[i].g, px[i].b, 255), out var h, out var s, out var v);
+                var c = Color.HSVToRGB(h, Mathf.Clamp01(s * saturation), Mathf.Clamp01(v * brightness));
+                px[i] = new Color32((byte)Mathf.RoundToInt(c.r * 255f), (byte)Mathf.RoundToInt(c.g * 255f), (byte)Mathf.RoundToInt(c.b * 255f), px[i].a);
+            }
         }
 
         // A round badge: everything outside the ring (the soft shadow under it) is cut away with an ellipse around the ring.
@@ -318,7 +455,64 @@ namespace Game.Editor
             }
         }
 
-        private static Color32[] RemoveBackground(Color32[] src, int w, int h, Background mode, bool fillHoles)
+        // Opening of the background mask: pieces of background narrower than the radius (the bites) disappear, wide areas stay.
+        private static void FillBitesInMask(bool[] mask, int w, int h, int radius)
+        {
+            var eroded = Morph(mask, w, h, radius, true);
+            var opened = Morph(eroded, w, h, radius, false);
+            Array.Copy(opened, mask, mask.Length);
+        }
+
+        // A square erosion (every pixel in the window must be set) or dilation (any pixel in the window is set), in two passes.
+        private static bool[] Morph(bool[] source, int w, int h, int radius, bool erode)
+        {
+            var horizontal = new bool[source.Length];
+            for (var y = 0; y < h; y++)
+            {
+                for (var x = 0; x < w; x++)
+                {
+                    var keep = erode;
+                    for (var k = -radius; k <= radius; k++)
+                    {
+                        var nx = x + k;
+                        // Outside the picture counts as background, so the outer edge is left alone.
+                        var value = nx < 0 || nx >= w || source[y * w + nx];
+                        if (erode ? !value : value)
+                        {
+                            keep = !erode;
+                            break;
+                        }
+                    }
+
+                    horizontal[y * w + x] = keep;
+                }
+            }
+
+            var result = new bool[source.Length];
+            for (var y = 0; y < h; y++)
+            {
+                for (var x = 0; x < w; x++)
+                {
+                    var keep = erode;
+                    for (var k = -radius; k <= radius; k++)
+                    {
+                        var ny = y + k;
+                        var value = ny < 0 || ny >= h || horizontal[ny * w + x];
+                        if (erode ? !value : value)
+                        {
+                            keep = !erode;
+                            break;
+                        }
+                    }
+
+                    result[y * w + x] = keep;
+                }
+            }
+
+            return result;
+        }
+
+        private static Color32[] RemoveBackground(Color32[] src, int w, int h, Background mode, bool fillHoles, int fillBites = 0)
         {
             var bg = new bool[w * h];
             var stack = new Stack<int>();
@@ -349,6 +543,11 @@ namespace Game.Editor
             if (fillHoles)
             {
                 RemoveEnclosedWhite(src, bg, w, h);
+            }
+
+            if (fillBites > 0)
+            {
+                FillBitesInMask(bg, w, h, fillBites);
             }
 
             // The pale blended pixels around the art are wider in bigger pictures, so the cleaned band scales with size.

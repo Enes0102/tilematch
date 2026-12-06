@@ -12,6 +12,7 @@ namespace Game.Editor
 
         public static void PrepareContent()
         {
+            BrandingSettings.ApplySplash();
             UiArtProcessor.ProcessAll();
             MechanicArtProcessor.ProcessAll();
             LevelGeneratorMenu.RunAll();
@@ -40,6 +41,8 @@ namespace Game.Editor
 
             // The server (GitHub Pages) already compresses what it sends, so the files stay plain. Data caching keeps the
             // downloaded game in the browser, so a second visit does not download it again.
+            // Our own page: the game's icon and name instead of the Unity logo, favicon and title.
+            PlayerSettings.WebGL.template = "PROJECT:TileMatch";
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
             PlayerSettings.WebGL.decompressionFallback = false;
             PlayerSettings.WebGL.dataCaching = true;
@@ -76,6 +79,12 @@ namespace Game.Editor
 
             const string marker = "// config.devicePixelRatio = 1;";
             var html = System.IO.File.ReadAllText(path);
+            if (html.Contains("dprParam"))
+            {
+                // Our own page template already limits the pixel ratio.
+                return;
+            }
+
             if (!html.Contains(marker))
             {
                 Debug.LogWarning("Build: index.html icinde devicePixelRatio satiri bulunamadi.");
@@ -86,6 +95,44 @@ namespace Game.Editor
                 "var dprParam = parseFloat(new URLSearchParams(window.location.search).get('dpr'));\n" +
                 "        config.devicePixelRatio = dprParam > 0 ? dprParam : Math.min(window.devicePixelRatio || 1, 1.5);";
             System.IO.File.WriteAllText(path, html.Replace(marker, replacement));
+        }
+
+        private const string AndroidOutput = "Builds/Android/TileMatch.apk";
+
+        // An .apk to install straight on a phone: signed with Unity's debug key, 64 bit ARM only (every phone of the last years).
+        public static void BuildAndroid()
+        {
+            PrepareContent();
+
+            var android = UnityEditor.Build.NamedBuildTarget.Android;
+            PlayerSettings.productName = "TileMatch";
+            PlayerSettings.SetApplicationIdentifier(android, "com.enes0102.tilematch");
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+            PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
+            EditorUserBuildSettings.buildAppBundle = false;
+            EditorUserBuildSettings.development = false;
+
+            BrandingSettings.ApplyAndroidIcons();
+
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(AndroidOutput));
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath },
+                locationPathName = AndroidOutput,
+                target = BuildTarget.Android,
+                targetGroup = BuildTargetGroup.Android,
+                options = BuildOptions.None
+            };
+
+            var report = BuildPipeline.BuildPlayer(options);
+            if (report.summary.result != BuildResult.Succeeded)
+            {
+                throw new Exception("Build: Android build basarisiz: " + report.summary.result + ", hata sayisi: " + report.summary.totalErrors);
+            }
+
+            Debug.Log("Build: Android build tamam: " + AndroidOutput + " (" + report.summary.totalSize / (1024 * 1024) + " MB)");
         }
 
         public static void BuildWindows()

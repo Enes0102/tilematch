@@ -52,7 +52,7 @@ namespace Game.Tests
             var values = new List<int>();
             c.ComboChanged += v => values.Add(v);
             Pick(c, 0, 3);
-            c.Tick(3.9f);
+            c.Tick(5.1f);
             Assert.AreEqual(1, c.Combo);
             c.Tick(0.2f);
             Assert.AreEqual(0, c.Combo);
@@ -69,7 +69,7 @@ namespace Game.Tests
             c.Tick(3f);
             Pick(c, 3, 3);
             Assert.AreEqual(2, c.Combo);
-            Assert.AreEqual(4f, c.ComboTimeRemaining, 0.001f);
+            Assert.AreEqual(5.2f, c.ComboTimeRemaining, 0.001f);
             c.Tick(3f);
             Assert.AreEqual(2, c.Combo);
         }
@@ -143,8 +143,8 @@ namespace Game.Tests
             Pick(c, 0, 3);
             Assert.AreEqual(1f, c.ComboTimeRemaining01, 0.001f);
             c.Tick(2f);
-            Assert.AreEqual(0.5f, c.ComboTimeRemaining01, 0.001f);
-            Assert.AreEqual(2f, c.ComboTimeRemaining, 0.001f);
+            Assert.AreEqual(1f - 2f / 5.2f, c.ComboTimeRemaining01, 0.001f);
+            Assert.AreEqual(3.2f, c.ComboTimeRemaining, 0.001f);
             c.Tick(5f);
             Assert.AreEqual(0f, c.ComboTimeRemaining01);
             Assert.AreEqual(0f, c.ComboTimeRemaining);
@@ -156,7 +156,7 @@ namespace Game.Tests
             var c = new GameController(new BoardModel(Row(0, 0, 0, 1)), new TrayModel());
             Pick(c, 0, 3);
             Assert.AreEqual(30, c.Score);
-            Assert.AreEqual(4f, c.ComboTimeRemaining, 0.001f);
+            Assert.AreEqual(5.2f, c.ComboTimeRemaining, 0.001f);
         }
     }
 }

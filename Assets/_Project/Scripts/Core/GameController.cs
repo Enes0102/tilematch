@@ -238,7 +238,11 @@ namespace Game.Core
             return score;
         }
 
-        /// <summary>Finds a tile type that can be completed to a match right now using open tiles.</summary>
+        /// <summary>
+        /// Finds a tile type the wand can complete to a match right now. Every tile on the board counts, also the ones buried
+        /// under others or frozen, because the wand pulls them out. The type must fit the tray: the tiles go in one by one,
+        /// so the tray may not fill up before the third one makes the match.
+        /// </summary>
         public bool TryFindMagicType(out int typeIndex)
         {
             typeIndex = -1;
@@ -251,7 +255,7 @@ namespace Game.Core
             var tiles = board.Tiles;
             for (var i = 0; i < tiles.Count; i++)
             {
-                if (tiles[i].IsRemoved || tiles[i].IsBlocked)
+                if (tiles[i].IsRemoved)
                 {
                     continue;
                 }
@@ -295,9 +299,32 @@ namespace Game.Core
             return null;
         }
 
-        public bool TryPick(BoardTile tile)
+        /// <summary>The next tile of this type for the wand: a free tile if there is one, otherwise the highest buried one.</summary>
+        public BoardTile FindMagicTile(int typeIndex)
         {
-            if (State != GameState.Playing || tile == null || tile.IsRemoved || tile.IsBlocked || tray.IsFull)
+            BoardTile best = null;
+            var tiles = board.Tiles;
+            for (var i = 0; i < tiles.Count; i++)
+            {
+                var tile = tiles[i];
+                if (tile.IsRemoved || tile.TypeIndex != typeIndex)
+                {
+                    continue;
+                }
+
+                if (best == null || (best.IsBlocked && !tile.IsBlocked) || (best.IsBlocked == tile.IsBlocked && tile.Layer > best.Layer))
+                {
+                    best = tile;
+                }
+            }
+
+            return best;
+        }
+
+        /// <summary>Takes a tile into the tray. With <paramref name="force"/> (the wand) a buried or frozen tile is taken as well.</summary>
+        public bool TryPick(BoardTile tile, bool force = false)
+        {
+            if (State != GameState.Playing || tile == null || tile.IsRemoved || (tile.IsBlocked && !force) || tray.IsFull)
             {
                 return false;
             }
