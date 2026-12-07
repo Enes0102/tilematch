@@ -73,7 +73,6 @@ tilematch/
 
 - Unity 6 (Universal Render Pipeline)
 - C#
-- WebGL, published with GitHub Pages
 
 ## Author
 
