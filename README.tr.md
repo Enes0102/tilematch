@@ -72,7 +72,6 @@ tilematch/
 
 - Unity 6 (Universal Render Pipeline)
 - C#
-- WebGL, GitHub Pages ile yayında
 
 ## Geliştirici
 
