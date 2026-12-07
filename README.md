@@ -14,7 +14,6 @@ Pick tiles from a layered board, fill the 7-slot tray, match three of a kind and
 
 Clear every tile before the tray fills up. Tiles buried under other tiles are locked, so you have to plan what to uncover first. Match three identical tiles to clear them from the tray, chain matches to build your combo and earn up to three stars on every level.
 
-> Works in any modern browser, including phones. Add `?fps` to the end of the address to show an FPS counter.
 
 ## Why I Built This
 
