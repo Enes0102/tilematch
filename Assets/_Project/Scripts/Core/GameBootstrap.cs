@@ -140,6 +140,7 @@ namespace Game.Core
                 ui.Settings.CloseClicked += CloseSettings;
                 ui.Shop.BuyClicked += OnShopBuy;
                 ui.Shop.StartClicked += OnShopStart;
+                ui.Shop.CloseClicked += OnShopClosed;
                 ui.Levels.BackClicked += ShowMenu;
                 ui.Levels.LevelChosen += OnLevelChosen;
             }
@@ -156,6 +157,12 @@ namespace Game.Core
                     captureDirectory = args[i + 1];
                     captureMenus = true;
                 }
+            }
+
+            // The loading screen goes up in the very first frame, so the empty game screen never shows behind it.
+            if (ui != null && string.IsNullOrEmpty(captureDirectory))
+            {
+                ui.Splash.Play(ShowMenu);
             }
         }
 
@@ -184,9 +191,8 @@ namespace Game.Core
                 return;
             }
 
-            // The app icon and name show for a moment, then the main menu opens.
+            // The loading screen (started in Awake) is up for a moment, then the main menu opens.
             AudioManager.PlayMusic(MusicId.Menu);
-            ui.Splash.Play(ShowMenu);
         }
 
         private int LevelCount => levelDatabase != null && levelDatabase.Count > 0 ? levelDatabase.Count : 1;
@@ -335,6 +341,14 @@ namespace Game.Core
             var start = pendingStart;
             pendingStart = null;
             ui.Shop.Close(start);
+        }
+
+        // Giving up at the shop: nothing starts, back to the menu.
+        private void OnShopClosed()
+        {
+            pendingStart = null;
+            ui.Shop.CloseImmediate();
+            ShowMenu();
         }
 
         private void OnDailyClicked()

@@ -7,16 +7,16 @@ using UnityEngine.UI;
 namespace Game.UI
 {
     /// <summary>
-    /// The first thing the player sees: the app icon, the game's name and a loading bar on the menu background, for a
+    /// The first thing the player sees: the app icon, the game's name and a quiet "Loading..." line on the menu background, for a
     /// moment before the main menu opens.
     /// </summary>
     public sealed class SplashView : FullScreenView
     {
         private const float Duration = 1.6f;
         private const float FadeOut = 0.3f;
+        private const float MenuSettle = 0.3f;
 
         private RectTransform icon;
-        private RectTransform barFill;
         private CanvasGroup fade;
 
         public static SplashView Create(RectTransform parent)
@@ -25,23 +25,35 @@ namespace Game.UI
             var root = (RectTransform)view.transform;
             view.fade = root.GetComponent<CanvasGroup>();
 
-            // With the full-screen scene the game's name is a big logo at the top and the bar sits on the floor at the bottom;
+            // With the full-screen scene the game's name is a big logo at the top and a small "Loading..." line sits near the bottom;
             // without it, the old icon and ribbon in the middle are used.
             var scene = UiArt.Get("bg_splash") != null;
-            var barAnchor = scene ? new Vector2(0.5f, 0f) : new Vector2(0.5f, 0.5f);
-            var barPosition = scene ? new Vector2(0f, 170f) : new Vector2(0f, -420f);
             if (scene)
             {
+                var titleArt = UiArt.Get("logo_title");
                 var logo = UiKit.Rect("Logo", root);
-                UiKit.Place(logo, new Vector2(0.5f, 1f), new Vector2(980f, 520f), new Vector2(0f, -400f));
+                if (titleArt != null)
+                {
+                    // The picture of the game's name (letters, leaves and stars in one piece).
+                    UiKit.Place(logo, new Vector2(0.5f, 1f), new Vector2(1040f, 1040f), new Vector2(0f, -470f));
+                    var picture = UiKit.Img(logo, "Title", titleArt, Color.white, 1f, false);
+                    picture.preserveAspect = true;
+                    UiKit.Stretch(picture.rectTransform);
+                }
+                else
+                {
+                    UiKit.Place(logo, new Vector2(0.5f, 1f), new Vector2(980f, 520f), new Vector2(0f, -400f));
+
+                    // Plain white letters with a gold border and a thin dark edge outside it, no plate behind them.
+                    GoldLetters(logo, "Tile", "Tile", 230f, new Vector2(0f, 130f));
+                    GoldLetters(logo, "Match", "Match", 230f, new Vector2(0f, -130f));
+                }
+
                 view.icon = logo;
 
-                // Plain white letters with a gold border and a thin dark edge outside it, no plate behind them.
-                GoldLetters(logo, "Tile", "Tile", 230f, new Vector2(0f, 130f));
-                GoldLetters(logo, "Match", "Match", 230f, new Vector2(0f, -130f));
-
-                var loading = UiKit.Label(root, "Loading", "Loading...", 70f, Color.white, PageKit.Maroon, 0.5f, true, true);
-                UiKit.Place(loading.rectTransform, new Vector2(0.5f, 0f), new Vector2(700f, 100f), new Vector2(0f, 260f));
+                var loading = UiKit.Label(root, "Loading", "Loading...", 46f, new Color(1f, 1f, 1f, 0.92f), new Color(PageKit.Maroon.r, PageKit.Maroon.g, PageKit.Maroon.b, 0.7f), 0.35f, true, true);
+                loading.characterSpacing = 6f;
+                UiKit.Place(loading.rectTransform, new Vector2(0.5f, 0f), new Vector2(700f, 80f), new Vector2(0f, 200f));
             }
             else
             {
@@ -54,14 +66,6 @@ namespace Game.UI
                 UiKit.Place(UiKit.Ribbon(root, "Title", new Vector2(860f, 230f), Palette.Orange, "Tile Match", 128f), new Vector2(0.5f, 0.5f), new Vector2(860f, 230f), new Vector2(0f, -120f));
             }
 
-            var track = UiKit.Img(root, "BarTrack", UiSprites.Round, new Color(0.05f, 0.27f, 0.22f, 0.9f), 0.5f);
-            UiKit.Place(track.rectTransform, barAnchor, new Vector2(scene ? 700f : 560f, 44f), barPosition);
-            var fill = UiKit.Img(track.rectTransform, "BarFill", UiSprites.Round, Palette.Orange, 0.5f);
-            view.barFill = fill.rectTransform;
-            view.barFill.anchorMin = Vector2.zero;
-            view.barFill.anchorMax = new Vector2(0f, 1f);
-            view.barFill.offsetMin = new Vector2(6f, 6f);
-            view.barFill.offsetMax = new Vector2(-6f, -6f);
             return view;
         }
 
@@ -89,6 +93,9 @@ namespace Game.UI
         public void Play(Action done)
         {
             Open();
+            // Fully opaque from the first frame, so nothing of the game shows behind it.
+            StopAllCoroutines();
+            fade.alpha = 1f;
             StartCoroutine(Run(done));
         }
 
@@ -98,21 +105,28 @@ namespace Game.UI
             while (t < Duration)
             {
                 t += Time.unscaledDeltaTime;
-                var k = Mathf.Clamp01(t / Duration);
-                var pop = k < 0.3f ? Ease.OutBack(k / 0.3f) : 1f + 0.025f * Mathf.Sin((t - 0.3f * Duration) * 5f);
-                icon.localScale = new Vector3(pop, pop, 1f);
-                barFill.anchorMax = new Vector2(Mathf.Max(0.02f, k), 1f);
-                if (t > Duration - FadeOut)
-                {
-                    fade.alpha = Mathf.Clamp01((Duration - t) / FadeOut);
-                }
+                yield return null;
+            }
 
+            // The menu opens underneath while the splash is still solid, then the splash fades away over the finished menu.
+            done?.Invoke();
+            t = 0f;
+            while (done != null && t < MenuSettle)
+            {
+                t += Time.unscaledDeltaTime;
+                yield return null;
+            }
+
+            t = 0f;
+            while (t < FadeOut)
+            {
+                t += Time.unscaledDeltaTime;
+                fade.alpha = Mathf.Clamp01(1f - t / FadeOut);
                 yield return null;
             }
 
             CloseImmediate();
             fade.alpha = 1f;
-            done?.Invoke();
         }
     }
 }

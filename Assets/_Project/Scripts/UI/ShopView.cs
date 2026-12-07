@@ -21,6 +21,9 @@ namespace Game.UI
 
         public event Action StartClicked;
 
+        /// <summary>The player gave up on playing and pressed the X (back to the menu).</summary>
+        public event Action CloseClicked;
+
         public static ShopView Create(RectTransform parent)
         {
             var view = CreateRoot<ShopView>(parent, "ShopOverlay", new Vector2(840f, 1200f), 0.55f);
@@ -76,6 +79,9 @@ namespace Game.UI
             view.startButton = UiKit.Button(panel, "Start", new Vector2(600f, 150f), Palette.Orange, "Start", 88f, UiSprites.Play, false, true);
             UiKit.Place(view.startButton.Root, new Vector2(0.5f, 0.5f), new Vector2(600f, 150f), new Vector2(0f, -470f));
             view.startButton.Clicked += () => view.StartClicked?.Invoke();
+
+            var closeButton = PageKit.RoundIconButton(panel, "Close", new Vector2(0.5f, 0.5f), new Vector2(382f, 668f), 100f, PageKit.CloseIcon);
+            closeButton.Clicked += () => view.CloseClicked?.Invoke();
             return view;
         }
 

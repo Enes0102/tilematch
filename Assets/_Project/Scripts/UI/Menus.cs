@@ -106,11 +106,17 @@ namespace Game.UI
             FloatingCards.Create(DecorHolder, "Cards", baseSprite, faces, spots, Color.white, 0);
         }
 
-        protected void Open()
+        protected void Open(bool fadeIn = true)
         {
             IsOpen = true;
             gameObject.SetActive(true);
             Tween.Stop(this, ref routine);
+            if (!fadeIn)
+            {
+                group.alpha = 1f;
+                return;
+            }
+
             group.alpha = 0f;
             routine = Tween.Run(this, 0.25f, EaseType.OutQuad, k => group.alpha = k, null, true);
         }
@@ -306,8 +312,9 @@ namespace Game.UI
         public void Show(int levelNumber, int totalStars, int maxStars)
         {
             // The menu shows no title, level or star count any more (they are on the profile page and the Play button).
+            // Solid from the first frame: a fade-in would show the game screen behind it for a moment.
             pulsing = true;
-            Open();
+            Open(false);
         }
 
         private void Update()

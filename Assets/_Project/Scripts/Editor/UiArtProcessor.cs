@@ -113,6 +113,12 @@ namespace Game.Editor
                 return new Spec { Bg = Background.Green, MaxSize = 256 };
             }
 
+            if (name == "logo_title")
+            {
+                // The game's name as a picture on plain white (with a faint shadow): the strict clean-up keeps its cream letters.
+                return new Spec { Bg = Background.Light, MaxSize = 1024 };
+            }
+
             if (name.StartsWith("bg_"))
             {
                 return new Spec { Bg = Background.None, MaxSize = 1024 };

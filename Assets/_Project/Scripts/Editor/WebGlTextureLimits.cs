@@ -17,7 +17,7 @@ namespace Game.Editor
         // Longest side, in pixels, the WebGL build keeps. Pictures not listed keep their size.
         private static readonly Dictionary<string, int> Limits = new Dictionary<string, int>
         {
-            { "bg_menu", 512 }, { "bg_game", 512 }, { "bg_home", 1024 }, { "bg_splash", 1024 },
+            { "bg_menu", 512 }, { "bg_game", 512 }, { "bg_home", 1024 }, { "bg_splash", 1024 }, { "logo_title", 1024 },
             { "icon_close", 128 }, { "icon_settings", 128 }, { "icon_pen", 128 }, { "icon_target", 128 }, { "icon_music_on", 128 }, { "icon_music_off", 128 },
             { "app_icon", 256 },
             { "round_red", 256 }, { "round_gray", 256 }, { "round_purple", 256 }, { "round_blue", 256 }, { "round_orange", 256 }, { "round_green", 256 },
