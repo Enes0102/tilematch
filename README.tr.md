@@ -7,7 +7,6 @@
 Unity ile yapılmış, mobil uyumlu bir üçlü taş eşleştirme bulmaca oyunu.<br>
 Katmanlı tahtadaki taşları seç, 7 slotluk tepsiyi doldur, aynı üç taşı eşleştir ve tahtayı temizle.
 
-### [▶ Hemen Oyna](https://enes0102.github.io/tilematch/)
 
 </div>
 
@@ -45,7 +44,6 @@ Bu projenin geliştirilmesinde yapay zeka desteği alınmıştır.
 
 ## Yerelde Çalıştırma
 
-Tarayıcıda oynamak için kurulum gerekmez: [enes0102.github.io/tilematch](https://enes0102.github.io/tilematch/).
 
 Projeyi Unity'de açmak için:
 
