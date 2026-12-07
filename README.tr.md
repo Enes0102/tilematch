@@ -14,8 +14,6 @@ Katmanlı tahtadaki taşları seç, 7 slotluk tepsiyi doldur, aynı üç taşı 
 
 Tepsi dolmadan bütün taşları temizle. Üstü başka taşlarla kapalı taşlar kilitlidir, bu yüzden önce hangisini açacağını planlaman gerekir. Aynı üç taşı eşleştirince tepsiden silinir, art arda eşleştirmeler komboyu büyütür ve her seviyede en fazla üç yıldız kazanabilirsin.
 
-> Telefon dahil her modern tarayıcıda çalışır. FPS sayacını görmek için adresin sonuna `?fps` ekle.
-
 ## Neden Yaptım
 
 TileMatch'i Unity'i ve mobil oyun geliştirmeyi öğrenmek için yaptım: katmanlı tahta mantığı, kapalı taşları algılama, tepsi ve eşleştirme sistemi, her zaman çözülebilir kalan seviye üretimi ve menüden kazanma ve kaybetme ekranlarına kadar eksiksiz bir oyun döngüsü.
