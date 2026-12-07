@@ -7,7 +7,6 @@
 A mobile-friendly triple tile-match puzzle game made with Unity.<br>
 Pick tiles from a layered board, fill the 7-slot tray, match three of a kind and clear the board.
 
-### [▶ Play Now](https://enes0102.github.io/tilematch/)
 
 </div>
 
@@ -45,7 +44,6 @@ AI assistance was used while developing this project.
 
 ## Running Locally
 
-Playing in the browser needs no installation: [enes0102.github.io/tilematch](https://enes0102.github.io/tilematch/).
 
 To open the project in Unity:
 
